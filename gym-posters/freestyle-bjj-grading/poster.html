@@ -4,75 +4,85 @@
 <meta charset="utf-8">
 <title>BJJ Grading Day</title>
 <!-- Freestyle MMA, BJJ Grading Day, Instagram post 1080x1350.
-     v2: flat and restrained. One red (the badge's flame red, deepened), white type, B&W subject.
-     No gradients, shadows, grain or ornaments. Archivo condensed 900 + Inter Tight. -->
+     v3: red field (Freestyle badge flame red) with layered type, white footer band carrying the badge
+     and a 3-column details grid. Archivo condensed 900 + Inter Tight. -->
 <style>
 @font-face { font-family: "Archivo"; src: url("assets/fonts/archivo-latin-wdth-normal.woff2") format("woff2");
   font-style: normal; font-weight: 100 900; font-stretch: 62% 125%; }
 @font-face { font-family: "Inter Tight"; src: url("assets/fonts/inter-tight-latin-wght-normal.woff2") format("woff2");
   font-weight: 100 900; }
 
-:root { --red: #CC2B20; --white: #FFFFFF; --soft: rgba(255,255,255,.62); --rule: rgba(255,255,255,.38); }
+:root { --red: #C8291E; --red-dark: #A11F16; --ink: #121012; --paper: #F4F1EC; --white: #fff; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { background: var(--red); }
 #poster { position: relative; width: 1080px; height: 1350px; overflow: hidden; background: var(--red); color: var(--white);
   font-family: "Inter Tight", sans-serif; }
 
-.m { position: absolute; left: 64px; right: 64px; }
+.cond { font-family: "Archivo", sans-serif; font-weight: 900; font-stretch: 62%; text-transform: uppercase; white-space: nowrap; }
+.lab { font-size: 15px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; }
+.fit { position: absolute; left: 56px; line-height: .78; }
 
 /* header */
-.header { top: 56px; display: flex; justify-content: space-between; align-items: center; }
-.header img { width: 92px; display: block; }
-.header .meta { text-align: right; font-size: 17px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; line-height: 1.5; }
-.header .meta span { color: var(--soft); }
-.rule { position: absolute; left: 64px; right: 64px; height: 2px; background: var(--rule); }
-.rule.r1 { top: 176px; }
+.header { position: absolute; top: 46px; left: 56px; right: 56px; display: flex; justify-content: space-between; }
+.header .lab { opacity: .9; }
+.header .mid { opacity: .6; }
 
-/* headline */
-.title { top: 202px; font-family: "Archivo", sans-serif; font-weight: 900; font-stretch: 62%;
-  text-transform: uppercase; font-size: 166px; line-height: .86; letter-spacing: -.012em; white-space: nowrap; }
+/* type layers (behind the subject) */
+.kicker { position: absolute; left: 56px; top: 104px; font-size: 76px; line-height: .9; color: var(--ink); letter-spacing: -.005em; }
+.kicker i { font-style: normal; color: var(--white); }
+.grading { top: 186px; color: var(--white); }
+.num { top: 470px; color: #B6241A; letter-spacing: -.03em; }
+.tail { position: absolute; right: 56px; top: 404px; font-size: 76px; line-height: .9; color: var(--ink); }
+.tail i { font-style: normal; color: var(--white); }
 
 /* subject */
-.subject { position: absolute; width: 588px; left: 232px; bottom: -62px;
-  filter: grayscale(1) contrast(1.12) brightness(1.03); }
+.subject { position: absolute; width: 612px; left: 226px; top: 352px;
+  filter: grayscale(1) contrast(1.2) brightness(1.02); }
 
-/* details, bottom corners */
-.details { bottom: 60px; display: flex; justify-content: space-between; align-items: flex-end; }
-.col { width: 270px; }
-.col.right { text-align: right; }
-.item + .item { margin-top: 26px; }
-.k { font-size: 14px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--soft); }
-.v { font-size: 31px; font-weight: 600; letter-spacing: -.01em; margin-top: 6px; line-height: 1.15; }
+/* thin hairlines framing the field */
+.hair { position: absolute; background: rgba(255,255,255,.35); }
+.hair.h1 { left: 56px; right: 56px; top: 88px; height: 1px; }
+
+/* footer band */
+.foot { position: absolute; left: 0; right: 0; bottom: 0; height: 196px; background: var(--paper); color: var(--ink);
+  display: grid; grid-template-columns: 150px 1fr 1fr 1.15fr; align-items: center; padding: 0 56px; }
+.foot::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; background: var(--ink); }
+.foot img { width: 112px; display: block; }
+.cell { height: 108px; border-left: 1.5px solid rgba(18,16,18,.18); padding-left: 26px; display: flex; flex-direction: column; justify-content: center; }
+.cell .lab { color: var(--red); font-size: 13px; }
+.cell .v { font-size: 46px; line-height: .92; margin-top: 10px; color: var(--ink); }
 </style>
 </head>
 <body>
 <div id="poster">
-  <div class="m header">
-    <img src="assets/freestyle-logo.png" alt="Freestyle MMA">
-    <div class="meta">Freestyle MMA<br><span>Members notice</span></div>
+  <div class="header">
+    <div class="lab">Freestyle MMA</div>
+    <div class="lab mid">Brazilian Jiu-Jitsu</div>
+    <div class="lab">Members notice</div>
   </div>
-  <div class="rule r1"></div>
+  <div class="hair h1"></div>
 
-  <div class="m title">BJJ Grading Day</div>
+  <div class="cond kicker">BJJ <i>&mdash;</i></div>
+  <div class="cond fit grading" data-fit>Grading</div>
+  <div class="cond fit num" data-fit>04</div>
+  <div class="cond tail"><i>&mdash;</i> Day</div>
 
   <img class="subject" src="assets/subject-clean.png" alt="">
 
-  <div class="m details">
-    <div class="col">
-      <div class="item"><div class="k">When</div><div class="v">Friday<br>4 December</div></div>
-      <div class="item"><div class="k">Who</div><div class="v">All members</div></div>
-    </div>
-    <div class="col right">
-      <div class="item"><div class="k">Bring</div><div class="v">Your gi<br>and belt</div></div>
-    </div>
+  <div class="foot">
+    <img src="assets/freestyle-logo.png" alt="Freestyle MMA">
+    <div class="cell"><div class="lab">When</div><div class="cond v">Friday 4 Dec</div></div>
+    <div class="cell"><div class="lab">Who</div><div class="cond v">All members</div></div>
+    <div class="cell"><div class="lab">Bring</div><div class="cond v">Your gi &amp; belt</div></div>
   </div>
 </div>
 <script>
-// set the headline to run exactly margin to margin
-const t = document.querySelector(".title");
+// each [data-fit] word runs exactly margin to margin
 document.fonts.ready.then(() => {
-  const w = t.parentElement.clientWidth - 128, natural = t.scrollWidth;
-  t.style.fontSize = (parseFloat(getComputedStyle(t).fontSize) * w / natural) + "px";
+  for (const el of document.querySelectorAll("[data-fit]")) {
+    el.style.fontSize = "100px";
+    el.style.fontSize = (100 * (1080 - 112) / el.scrollWidth) + "px";
+  }
 });
 </script>
 </body>
