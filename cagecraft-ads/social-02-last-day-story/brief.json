@@ -1,0 +1,13 @@
+{
+  "id": "social-02-last-day-story",
+  "title": "Instagram story: last day of Black Friday",
+  "format": "Instagram story 1080x1920 (organic, not an ad)",
+  "variants": {
+    "a-red": "Red big type, from the Last Day ad",
+    "b-court": "Court flat-lay photo, Tiffany accent"
+  },
+  "safe_zones": "Logo and type sit below the top 250px story UI; the bottom ~450px is left clear for the link sticker.",
+  "claims": "Up to 40% off (Essentials Training Tee 40%, fightwear 30%, tees and hoodies 25%); free gifts as you spend; sale ends Sunday 29 Nov at midnight.",
+  "ai_generated": [],
+  "prices_shown": false
+}
