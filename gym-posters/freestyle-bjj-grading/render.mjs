@@ -10,6 +10,7 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 1 });
 await page.goto(pathToFileURL(path.join(dir, "poster.html")).href);
 await page.evaluate(() => document.fonts.ready);
+await page.waitForTimeout(150);
 await page.waitForLoadState("networkidle");
 const file = path.join(dir, "out", "freestyle-bjj-grading-post-1080x1350.png");
 await page.locator("#poster").screenshot({ path: file });
