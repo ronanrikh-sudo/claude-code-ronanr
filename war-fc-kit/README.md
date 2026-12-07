@@ -14,7 +14,8 @@ Pitch to WAR Fighting Championships for official event fight shorts, built in th
 ## Final (December 2026): centre crest + Your Automotive Centre
 WAR FC chose the round-8 front: the **full WAR crest big across the front centre** (fight short 800 px, compression 560 px wide), with round 8's lower hip swipe and lower-left streaks. It is front option `D` and `REC = 'D'` in `shorts.mjs`; options A / B / C are kept in the code for reference.
 - Back wordmark back to its round-8 supporting size (560 / 420 px), with Your Automotive Centre in one colour on the open back leg (round 12).
-- Sides keep Benny's round-9 request: the same AX Carpentry wordmark on both sides, the sash stopping in spear tips either side of it.
+- Sides: Your Automotive Centre runs up the **wearer's right side** in one colour (fight short 600 px long, off the side seam and split; compression 560 px, between the flatlocks), in place of the second AX wordmark. AX Carpentry keeps the **left (sash) side**, framed by the sash's spear tips. `SIDE_SPONSOR = false` in `shorts.mjs` puts AX back on both sides (round 9).
+- The sponsor now appears twice (right side + back leg) and AX once; `BACK_SPONSOR = false` returns the back leg to the WAR crown if AX should stay the larger presence.
 - Deck: the front-options slides are gone; 11 slides, `out/deck/WAR-FC-Fight-Shorts-Proposal-Final.pdf`. Next steps open with sign-off (WAR FC on the design, sponsors on their logos).
 - Before production: the sponsor's vector logo (the kit uses a trace of their PNG).
 

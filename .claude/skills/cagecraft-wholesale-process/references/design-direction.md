@@ -157,3 +157,4 @@ Round 1 for WAR FC used a flat tonal monogram, side panels and a lace tie. The u
 ### WAR FC final: the client went back to an earlier round
 - After three more rounds of front directions, WAR FC picked the round-8 front (crest big across the centre). Clients often return to an earlier version, so keep every round in git and restore an old layout as a new option (`front-D`) rather than reverting, so later approved changes (sides, sponsor) carry over.
 - The final deck drops the option-comparison slides and says "Final design" on the cover; next steps open with sign-off.
+- Fight shorts have two side panels: when a second sponsor joins, giving them one side (vertical, one colour, off the seams and splits) is the natural upgrade from a back-leg slot. Keep the presenting sponsor on the side the design frames (here the sash side), and point out the count of placements per sponsor so the hierarchy is a choice, not an accident.

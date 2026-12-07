@@ -140,13 +140,13 @@ function logoSystemSlide(n) {
       ])}
       ${row('AX Carpentry · presenting sponsor  /  CAGECRAFT · kit partner', [
         tile(svgOf(axLogo(WHITE), 120), 'AX logo · as supplied', 'Their primary logo, for posters and socials.'),
-        tile(svgOf(axWordmark(WHITE), 330), 'AX wordmark · both sides', 'Full height of both sides; built from AX’s own parts, for their sign-off.'),
+        tile(svgOf(axWordmark(WHITE), 330), 'AX wordmark · sash side', 'Full height of the left side, framed by the sash; built from AX’s own parts.'),
         tile(`<div style="display:flex;align-items:center;gap:34px">${svgOf(emblemLogo(WHITE), 110)}${svgOf(cagecraftLogo(WHITE), 160)}</div>`, 'CAGECRAFT · waistband', 'Emblem on the front panel; wordmark at the back.'),
       ])}
       ${row('Your Automotive Centre · sponsor', [
         tile(`<img src="${YAC_SRC}" style="width:290px;display:block">`, 'As supplied · full colour', 'For posters and socials.'),
-        tile(svgOf(yacLogo(WHITE), 290), 'One colour · back leg, Black Corner', 'In white, matched to AX, so it sits in the kit’s palette.'),
-        tile(svgOf(yacLogo('#151515'), 290), 'One colour · back leg, White Corner', 'Near-black on the white shorts.', '#E9E9E7'),
+        tile(svgOf(yacLogo(WHITE), 290), 'One colour · Black Corner', 'Right side and back leg, in white to match AX.'),
+        tile(svgOf(yacLogo('#151515'), 290), 'One colour · White Corner', 'Near-black on the white shorts.', '#E9E9E7'),
       ])}
     </div>
     ${footer(n)}
@@ -170,14 +170,14 @@ function placementSlide(n) {
   const figs = [
     fig('front', [[1452, 905, 1], [1132, 1730, 5], [1186, 716, 6], [556, 716, 7]], 'Front'),
     fig('back', [[1335, 905, 2], [1522, 1196, 3], [1200, 716, 6]], 'Back'),
-    fig('side-wordmark', [[1045, 880, 4]], 'Side · wearer’s right'),
+    fig('side-wordmark', [[1030, 900, 3]], 'Side · wearer’s right'),
     fig('side-sash', [[1240, 860, 4], [1330, 1060, 5]], 'Side · wearer’s left'),
   ];
   const rows = [
     ['WAR FC crest (hero)', 'The largest logo on the kit, big across the front centre.'],
     ['WAR FC wordmark', 'Supporting: level and smaller, across the back below the waistband.'],
-    ['Your Automotive Centre', 'Sponsor: one colour on the open back leg.'],
-    ['AX Carpentry wordmark', 'Presenting sponsor: the same wordmark runs the full height of both sides.'],
+    ['Your Automotive Centre', 'Sponsor: one colour, up the right side and on the open back leg.'],
+    ['AX Carpentry wordmark', 'Presenting sponsor: the full height of the left side, framed by the sash.'],
     ['PROVE YOU BELONG sash', 'Across the right front leg, wrapping round the side.'],
     ['CAGECRAFT', 'Emblem in the front waistband panel; modest wordmark at the back.'],
     ['Crest bar', 'WAR crown and spear bars between red rules on the waistband.'],
@@ -223,9 +223,9 @@ function detailsSlide(n) {
     ${header('Up close', 'The <span class="red">details</span>', '')}
     <div style="position:absolute;left:84px;right:84px;top:240px;display:flex;justify-content:space-between">
       ${crop('fight-short_black_front', 560, 610, 880, 1012, 'WAR crest · front', 'The full WAR FC crest, big across the front centre: the hero of the kit.')}
-      ${crop('fight-short_black_side-wordmark', 700, 830, 600, 690, 'AX side wordmark', 'AX monogram and CARPENTRY run the full height of the side, made for side-on and action shots.')}
+      ${crop('fight-short_black_side-sash', 755, 828, 700, 805, 'AX wordmark · left side', 'AX monogram and CARPENTRY run the full side, framed by the sash’s spear tips.')}
       ${crop('fight-short_black_front', 1100, 1150, 520, 598, 'PROVE YOU BELONG sash', 'Black italic lettering flanked by the WAR spear bars, with red keylines.')}
-      ${crop('fight-short_black_back', 1032, 958, 500, 575, 'Your Automotive Centre', 'Sponsor logo in one colour on the open back leg.')}
+      ${crop('fight-short_black_side-wordmark', 535, 850, 660, 759, 'Your Automotive Centre · right side', 'Sponsor logo in one colour up the right side, made for side-on and action shots.')}
     </div>
     ${footer(n)}
   </div>`;

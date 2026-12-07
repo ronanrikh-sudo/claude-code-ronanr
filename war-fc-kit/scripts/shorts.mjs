@@ -116,6 +116,9 @@ export const REC = 'D'; // the chosen front, used on the product boards (A/B/C k
 // round 12: the Your Automotive Centre logo takes the open back leg (where the WAR crown was).
 // The back already carries WAR twice (wordmark + sash), so the crown was the one mark to give up.
 export const BACK_SPONSOR = true;
+// final: Your Automotive Centre also takes the wearer's right side (in place of the AX wordmark);
+// AX keeps the sash side, framed by the sash's spear tips. false = AX on both sides (round 9).
+export const SIDE_SPONSOR = true;
 const MARKS = {
   'fight-short': {
     'front-D': [['crest', 1000, 1000, 800]],
@@ -393,7 +396,8 @@ export function compression(c, view = 'front') {
 
 // ===========================================================================================
 // SIDE VIEWS (turned 90°): show the side panels.
-//  'side-wordmark' = wearer's right side: AX Carpentry horizontal wordmark runs the full side.
+//  'side-wordmark' = wearer's right side: Your Automotive Centre runs up the side (SIDE_SPONSOR);
+//                    the AX Carpentry wordmark with SIDE_SPONSOR = false.
 //  'side-sash'     = wearer's left side: the PROVE YOU BELONG sash wraps round, the AX emblem sits
 //                    on the side panel below it (outside the sash), the red hip swipe continues.
 // Base geometry has the front of the body facing LEFT (the sash side); the wordmark side mirrors it.
@@ -410,6 +414,7 @@ const SIDE = {
     split: 'M1035,1640 L980,1854 L1092,1850 Z',
     hemStitch: 'M676,1826 Q1036,1846 1396,1810',
     word: [1105, 1230, 730],
+    yac: [1135, 1230, 600], // sponsor on the right side: kept off the side seam and split
     sash: { x: 700, y: 1300, ang: -19, len: 1040, w: 112, a: 300, b: 560 },
     swipe: { x: 724, y: 1000, n: 7, len: [150, 220] },
     streaks: { x: 900, y: 1480, n: 6, len: [170, 250] },
@@ -432,6 +437,7 @@ const SIDE = {
     seams: ['M912,826 C906,1100 900,1450 898,1806', 'M1118,812 C1140,1050 1132,1450 1118,1798'],
     hemBand: 'M752,1764 Q1008,1780 1264,1756',
     word: [1012, 1285, 690],
+    yac: [1020, 1285, 560], // sponsor on the right side: between the two flatlock seams
     sash: { x: 745, y: 1028, ang: -5, len: 620, w: 90, a: 140, b: 410 },
     swipe: { x: 790, y: 905, n: 5, len: [110, 160] },
     streaks: { x: 892, y: 1430, n: 4, len: [110, 150] },
@@ -472,8 +478,13 @@ function sideView(c, cut, view) {
       const L = g.streaks.len[0] + r() * (g.streaks.len[1] - g.streaks.len[0]);
       prints += slim(X(g.streaks.x + r() * 10), g.streaks.y + i * 30 + r() * 10, A(210 + (r() - 0.5) * 4), L, 3 + r() * 4, c.accent2, 0.55 + r() * 0.3);
     }
-    const [wx, wy, ww] = g.word;
-    prints += place(axWordmark(c.ax), X(wx), wy, ww, -90);
+    if (SIDE_SPONSOR) {
+      const [yx, yy, yw] = g.yac;
+      prints += place(yacLogo(c.ax), X(yx), yy, yw, -90);
+    } else {
+      const [wx, wy, ww] = g.word;
+      prints += place(axWordmark(c.ax), X(wx), wy, ww, -90);
+    }
   } else {
     // wearer's left: red hip swipe continues from the front; the PROVE YOU BELONG sash wraps round
     for (let i = 0; i < g.swipe.n; i++) {
