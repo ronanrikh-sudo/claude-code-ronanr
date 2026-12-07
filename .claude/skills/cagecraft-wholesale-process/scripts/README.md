@@ -53,4 +53,5 @@ node scripts/catalog.mjs
 ## Added from WAR FC
 - `textures.py`: procedural smoke plumes and stone flakes as RGBA PNGs on the 2000×2500 canvas (spec JSON: plumes with source polylines, reach, ramp and clear ellipses). Embed them as `<image>` under the logos and the shading pass.
 - `trace_emblem.py`: traces a white-on-black photographed print (used for the CAGECRAFT emblem, `assets/cagecraft_emblem.json`).
+- `trace_sponsor.py`: traces a multi-colour raster logo (transparent PNG) into one-colour paths by colour layer: icon from the alpha mask, letters from their fill colour, outline colour dropped. Adjust `CAR_ROWS` / `TEXT_ROWS` and the two colours for a new logo.
 - The WAR FC project (`war-fc-kit/`) is the reference for event shorts: two cuts (fight short, compression), the waistband logo rectangle, the sash and dry-brush streaks.

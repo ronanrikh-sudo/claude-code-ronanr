@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from './pw.mjs';
-import { warLogo, axLogo, axWordmark, axEmblem, cagecraftLogo, emblemLogo, CROWN_D, CROWN_BOX, WAR_RED, WHITE } from './brand.mjs';
+import { warLogo, axLogo, axWordmark, axEmblem, yacLogo, cagecraftLogo, emblemLogo, CROWN_D, CROWN_BOX, WAR_RED, WHITE } from './brand.mjs';
 import { CONCEPTS, PRODUCTS, FRONT_OPTIONS, REC } from './shorts.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -16,6 +16,7 @@ const MAX_H = Math.max(...Object.values(META).map((m) => m.h));
 const b64 = (p) => `data:image/png;base64,${fs.readFileSync(p).toString('base64')}`;
 const cut = (name) => b64(path.join(CUT, `${name}.png`));
 const full = (name) => b64(path.join(ROOT, 'out/products', `${name}.png`));
+const YAC_SRC = b64(path.join(ROOT, 'assets/src/your-automotive-centre.png'));
 
 const svgOf = (logo, w, extra = '') => {
   const [x0, y0, x1, y1] = logo.box;
@@ -125,22 +126,27 @@ function optionsSlide(prods, corner, n) {
 
 function logoSystemSlide(n) {
   const L = { red: WAR_RED, white: WHITE };
-  const tile = (inner, label, note) => `<div style="width:564px">
-      <div style="background:#121212;border-radius:16px;height:250px;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px rgba(0,0,0,.16)">${inner}</div>
-      <div class="cap" style="text-align:left;margin-top:14px;font-size:16px">${label}</div><div class="capn" style="text-align:left;margin-top:6px">${note}</div></div>`;
-  const row = (title, tiles) => `<div><div class="kicker" style="font-size:12px;margin-bottom:14px">${title}</div><div style="display:flex;gap:30px">${tiles.join('')}</div></div>`;
+  const tile = (inner, label, note, bg = '#121212') => `<div style="width:564px">
+      <div style="background:${bg};border-radius:14px;height:140px;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 26px rgba(0,0,0,.14)">${inner}</div>
+      <div class="cap" style="text-align:left;margin-top:13px;font-size:15px">${label}</div><div class="capn" style="text-align:left;margin-top:5px;font-size:14px">${note}</div></div>`;
+  const row = (title, tiles) => `<div><div class="kicker" style="font-size:12px;margin-bottom:12px">${title}</div><div style="display:flex;gap:30px">${tiles.join('')}</div></div>`;
   return `<div class="slide light">
-    ${header('Logo system', 'Every logo, <span class="red">two ways</span>', 'Each brand gets a primary and a secondary lockup, so the logos look designed into the kit, not stuck on.')}
-    <div style="position:absolute;left:84px;right:84px;top:250px;display:flex;flex-direction:column;gap:34px">
+    ${header('Logo system', 'Every logo, <span class="red">designed in</span>', 'Each brand gets a lockup made for its place on the kit, so the logos look designed in, not stuck on.')}
+    <div style="position:absolute;left:84px;right:84px;top:236px;display:flex;flex-direction:column;gap:22px">
       ${row('WAR Fighting Championships', [
-        tile(svgOf(warLogo(L, ['Crown', 'WAR', 'FIGHTING_CHAMPIONSHIPS']), 400), 'Full crest · front (Option A)', 'Big and level on the lower left leg.'),
-        tile(svgOf(warLogo(L, ['WAR', 'FIGHTING_CHAMPIONSHIPS']), 440), 'Long wordmark · back (and front B, C)', 'Below the back waistband; vertical (B) or level (C) on the front leg.'),
-        tile(svgOf(warLogo(L, ['Crown']), 190), 'Crown · back leg (and front B, C)', 'The crown on its own, on the open leg.'),
+        tile(svgOf(warLogo(L, ['Crown', 'WAR', 'FIGHTING_CHAMPIONSHIPS']), 250), 'Full crest · front (Option A)', 'Big and level on the lower left leg.'),
+        tile(svgOf(warLogo(L, ['WAR', 'FIGHTING_CHAMPIONSHIPS']), 290), 'Long wordmark · back (and front B, C)', 'Below the back waistband; vertical (B) or level (C) on the front.'),
+        tile(svgOf(warLogo(L, ['Crown']), 120), 'Crown · front B, C and crest bar', 'On its own on the front leg in B and C, and in the waistband.'),
       ])}
       ${row('AX Carpentry · presenting sponsor  /  CAGECRAFT · kit partner', [
-        tile(svgOf(axLogo(WHITE), 200), 'AX logo · as supplied', 'Their primary logo, for posters and socials.'),
-        tile(svgOf(axWordmark(WHITE), 470), 'AX wordmark · both sides', 'The same wordmark runs the full height of both sides. Built from AX’s own monogram and lettering; for AX’s sign-off.'),
-        tile(`<div style="display:flex;align-items:center;gap:40px">${svgOf(emblemLogo(WHITE), 170)}${svgOf(cagecraftLogo(WHITE), 230)}</div>`, 'CAGECRAFT · waistband', 'Emblem on the front panel; wordmark at the back.'),
+        tile(svgOf(axLogo(WHITE), 120), 'AX logo · as supplied', 'Their primary logo, for posters and socials.'),
+        tile(svgOf(axWordmark(WHITE), 330), 'AX wordmark · both sides', 'Full height of both sides; built from AX’s own parts, for their sign-off.'),
+        tile(`<div style="display:flex;align-items:center;gap:34px">${svgOf(emblemLogo(WHITE), 110)}${svgOf(cagecraftLogo(WHITE), 160)}</div>`, 'CAGECRAFT · waistband', 'Emblem on the front panel; wordmark at the back.'),
+      ])}
+      ${row('Your Automotive Centre · sponsor', [
+        tile(`<img src="${YAC_SRC}" style="width:290px;display:block">`, 'As supplied · full colour', 'For posters and socials.'),
+        tile(svgOf(yacLogo(WHITE), 290), 'One colour · back leg, Black Corner', 'In white, matched to AX, so it sits in the kit’s palette.'),
+        tile(svgOf(yacLogo('#151515'), 290), 'One colour · back leg, White Corner', 'Near-black on the white shorts.', '#E9E9E7'),
       ])}
     </div>
     ${footer(n)}
@@ -163,14 +169,14 @@ function placementSlide(n) {
   };
   const figs = [
     fig('front', [[960, 1690, 1], [1132, 1730, 5], [1186, 716, 6], [556, 716, 7]], 'Front (Option A)'),
-    fig('back', [[1335, 905, 2], [1272, 1370, 3], [1200, 716, 6]], 'Back'),
+    fig('back', [[1335, 905, 2], [1522, 1196, 3], [1200, 716, 6]], 'Back'),
     fig('side-wordmark', [[1045, 880, 4]], 'Side · wearer’s right'),
     fig('side-sash', [[1240, 860, 4], [1330, 1060, 5]], 'Side · wearer’s left'),
   ];
   const rows = [
     ['WAR FC crest (hero)', 'Option A: big and level on the lower left leg. See the three front directions.'],
     ['WAR FC wordmark', 'Supporting: level and smaller, across the back below the waistband.'],
-    ['WAR crown', 'The crown emblem on the open back leg.'],
+    ['Your Automotive Centre', 'Sponsor: one colour on the open back leg.'],
     ['AX Carpentry wordmark', 'Presenting sponsor: the same wordmark runs the full height of both sides.'],
     ['PROVE YOU BELONG sash', 'Across the right front leg, wrapping round the side.'],
     ['CAGECRAFT', 'Emblem in the front waistband panel; modest wordmark at the back.'],
@@ -246,13 +252,13 @@ function partnershipSlide(n) {
   return `<div class="slide light">
     ${header('The partnership', 'In-kind <span class="red">sponsorship</span>', 'As discussed with Benny.')}
     <div style="position:absolute;left:84px;right:84px;top:300px;display:flex;gap:28px">
-      ${card('CAGECRAFT provides', 'Official WAR FC fight shorts in the Fight Short and/or Compression cut, in Black Corner and White Corner, branded with WAR FC, AX Carpentry and CAGECRAFT.')}
+      ${card('CAGECRAFT provides', 'Official WAR FC fight shorts in the Fight Short and/or Compression cut, in Black Corner and White Corner, branded with WAR FC, AX Carpentry, Your Automotive Centre and CAGECRAFT.')}
       ${card('WAR FC provides', 'CAGECRAFT on WAR FC fight posters, venue access, and CAGECRAFT featured across WAR FC social media branding and collaborations.')}
     </div>
     <div style="position:absolute;left:84px;right:84px;top:640px">
       <div class="kicker">Next steps</div>
       <div style="display:flex;gap:40px;margin-top:22px" class="note">
-        ${[['1', 'Pick a front direction: A, B or C.'], ['2', 'Pick the cut(s): Fight Short, Compression, or both.'], ['3', 'Fighter roster: sizes per corner and event date.'], ['4', 'We lock production and the sponsorship schedule.']]
+        ${[['1', 'Pick a front direction (A, B or C); sponsors sign off their logos.'], ['2', 'Pick the cut(s): Fight Short, Compression, or both.'], ['3', 'Fighter roster: sizes per corner and event date.'], ['4', 'We lock production and the sponsorship schedule.']]
           .map(([i, t]) => `<div style="display:flex;gap:14px;align-items:flex-start;flex:1"><span class="num">${i}</span><div>${t}</div></div>`).join('')}
       </div>
     </div>

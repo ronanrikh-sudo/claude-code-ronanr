@@ -9,8 +9,17 @@ Pitch to WAR Fighting Championships for official event fight shorts, built in th
 - Logos: WAR FC (client vector SVG from their Drive), AX Carpentry (presenting sponsor, client PDF converted to SVG, run in white), CAGECRAFT
 - Inspiration: professional promotion uniforms (Eternal MMA, Venum UFC); logos integrated, on-brand pattern
 - Commercial: in-kind sponsorship (CAGECRAFT on posters, venue access, social features)
+- Sponsor added in round 12: **Your Automotive Centre** (raster PNG supplied; traced to vector)
 
-## Round 11 (current): three front directions
+## Round 12 (current): Your Automotive Centre added
+- New sponsor logo on the **open back leg**, in the slot the WAR crown had (the back already carries WAR twice: wordmark + sash). Fight short 330 px wide, compression 244 px, both smaller than the WAR back wordmark so the hierarchy holds.
+- Run in **one colour** like AX Carpentry: white on the Black Corner, near-black on the White Corner. The supplied gold / yellow / blue logo is shown as-is on the logo-system slide for posters and socials.
+- Vectorised from the PNG by `scripts/trace_sponsor.py` (car from the alpha mask, letters from the yellow fills, blue outline dropped) → `assets/yac_paths.json`; `yacLogo()` in `brand.mjs`. Fine for mockups; ask the sponsor for their vector before production.
+- The crown can come back on the back leg with `BACK_SPONSOR = false` in `shorts.mjs`.
+- Deck: logo system gains a sponsor row (as supplied, one colour on each corner); placement map item 3 is the sponsor; partnership card and next steps mention it.
+- Front direction still `REC = 'A'` pending Benny's pick (one-line change).
+
+## Round 11: three front directions
 Benny rejected the diagonal WAR band, so the front is now presented as three options; the back, sides, sash and waistband are unchanged:
 - **A · Fight Night** (recommended): full WAR crest, big and level on the lower left leg, with claw streaks above
 - **B · Vertical**: long WAR wordmark up the outer edge of the left leg, red crown beside it
@@ -74,4 +83,4 @@ node scripts/build.mjs out/products
 python3 scripts/crop_cutouts.py
 node scripts/boards.mjs
 ```
-Scripts: `brand.mjs` (logo groups, recolouring, CAGECRAFT emblem), `kit.mjs` (shared rendering kit from the Rival pipeline), `shorts.mjs` (both cuts, both corners, waistband panel, crest bar, sash, streaks, logo slots); `textures.py` (round-2 smoke and stone, kept for reference), `boards.mjs` (deck), `trace_emblem.py` (emblem vectorising).
+Scripts: `brand.mjs` (logo groups, recolouring, CAGECRAFT emblem), `kit.mjs` (shared rendering kit from the Rival pipeline), `shorts.mjs` (both cuts, both corners, waistband panel, crest bar, sash, streaks, logo slots); `textures.py` (round-2 smoke and stone, kept for reference), `boards.mjs` (deck), `trace_emblem.py` (emblem vectorising), `trace_sponsor.py` (Your Automotive Centre vectorising).

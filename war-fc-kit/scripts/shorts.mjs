@@ -6,12 +6,13 @@
 // band either side; CAGECRAFT wordmark large on the back waistband. No external drawstring.
 // Front: big WAR FC crest across the upper front; AX Carpentry horizontal wordmark up the outer side of
 // one leg and the AX emblem beside the sash on the other. Back: wide WAR FC wordmark below the
-// waistband, WAR crown emblem on the open leg.
+// waistband, Your Automotive Centre (sponsor, one colour) on the open leg; the WAR crown that sat there
+// before is kept behind BACK_SPONSOR = false.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { W, H, f, frame, shadingPass, stitch, flatlock, fold, crease, glow, symOutline, mirrorD, both } from './kit.mjs';
-import { warLogo, axLogo, axWordmark, axEmblem, cagecraftLogo, emblemLogo, place, heightAt, CROWN_D, CROWN_BOX, WAR_RED, WHITE } from './brand.mjs';
+import { warLogo, axLogo, axWordmark, axEmblem, yacLogo, cagecraftLogo, emblemLogo, place, heightAt, CROWN_D, CROWN_BOX, WAR_RED, WHITE } from './brand.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SAIRA = fs.readFileSync(path.join(here, '../assets/fonts/saira-italic-latin.woff2')).toString('base64');
@@ -99,6 +100,7 @@ function slim(x, y, angle, len, t, color, op) {
 //  crest   WAR FC full crest            | warWide  WAR + FIGHTING CHAMPIONSHIPS (wide, no crown)
 //  crown   WAR crown emblem             | ax       AX Carpentry stacked logo
 //  axWord  AX Carpentry horizontal wordmark (AX monogram + CARPENTRY), run up the outer side of the leg
+//  yac     Your Automotive Centre (car + lettering), one colour, same colour as AX
 // Front directions (round 11, after the diagonal WAR band was rejected):
 //  A Fight Night  : full WAR crest, big and level on the lower left leg (UFC / PFL event-short convention)
 //  B Vertical     : long WAR wordmark up the outer edge of the left leg, red crown on the leg
@@ -109,18 +111,21 @@ export const FRONT_OPTIONS = {
   C: { key: 'C', label: 'Option C', name: 'Back-matched', sub: 'Mirrors the back layout: long wordmark on the upper leg, crown lower, claw streaks' },
 };
 export const REC = 'A'; // recommended front, used on the product boards
+// round 12: the Your Automotive Centre logo takes the open back leg (where the WAR crown was).
+// The back already carries WAR twice (wordmark + sash), so the crown was the one mark to give up.
+export const BACK_SPONSOR = true;
 const MARKS = {
   'fight-short': {
     'front-A': [['crest', 712, 1530, 480]],
     'front-B': [['warWide', 574, 1250, 720, -83.4], ['crown', 806, 1520, 200]],
     'front-C': [['warWide', 748, 960, 450], ['crown', 700, 1420, 210]],
-    back: [['warWide', 1000, 905, 470], ['crown', 1272, 1250, 230]],
+    back: [['warWide', 1000, 905, 470], BACK_SPONSOR ? ['yac', 1282, 1232, 330] : ['crown', 1272, 1250, 230]],
   },
   compression: {
     'front-A': [['crest', 790, 1480, 340]],
     'front-B': [['warWide', 690, 1280, 560, -87], ['crown', 852, 1560, 150]],
     'front-C': [['warWide', 808, 960, 340], ['crown', 790, 1430, 160]],
-    back: [['warWide', 1000, 885, 330], ['crown', 1172, 1180, 180]],
+    back: [['warWide', 1000, 885, 330], BACK_SPONSOR ? ['yac', 1178, 1168, 244] : ['crown', 1172, 1180, 180]],
   },
 };
 // white claw-streak origins on the front per option (null = none)
@@ -139,6 +144,7 @@ function logoOf(c, k) {
     case 'crown': return warLogo(c.logo, ['Crown']);
     case 'axWord': return axWordmark(c.ax);
     case 'axEmblem': return axEmblem(c.ax);
+    case 'yac': return yacLogo(c.ax);
     default: return axLogo(c.ax);
   }
 }

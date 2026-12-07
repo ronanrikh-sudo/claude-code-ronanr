@@ -52,6 +52,14 @@ export function axLogo(fill = WHITE) {
   return { svg: AX_PATHS.map((d) => `<path d="${d}" fill="${fill}"/>`).join(''), box: BOX.ax };
 }
 
+// --- Your Automotive Centre (sponsor, round 12) -----------------------------------------
+// Supplied as a raster PNG (gold car, yellow lettering with a blue outline); traced by
+// scripts/trace_sponsor.py into the car silhouette and the letter fills, run in one colour on the kit
+const YAC = JSON.parse(fs.readFileSync(A('yac_paths.json'), 'utf8')).YAC;
+export function yacLogo(fill = WHITE) {
+  return { svg: `<path d="${YAC.car}" fill="${fill}" fill-rule="evenodd"/><path d="${YAC.text}" fill="${fill}" fill-rule="evenodd"/>`, box: YAC.bbox };
+}
+
 // --- CAGECRAFT wordmark (traced from our own logo file) -----------------------------
 const CC = JSON.parse(fs.readFileSync(A('cagecraft_paths.json'), 'utf8')).CAGECRAFT;
 export function cagecraftLogo(fill = WHITE) {
