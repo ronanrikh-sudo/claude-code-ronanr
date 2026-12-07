@@ -109,30 +109,36 @@ export const FRONT_OPTIONS = {
   A: { key: 'A', label: 'Option A', name: 'Fight Night', sub: 'Full WAR crest, big and level on the lower leg, the event-shorts convention' },
   B: { key: 'B', label: 'Option B', name: 'Vertical', sub: 'Long WAR wordmark up the outer edge of the leg, red crown beside it' },
   C: { key: 'C', label: 'Option C', name: 'Back-matched', sub: 'Mirrors the back layout: long wordmark on the upper leg, crown lower, claw streaks' },
+  // FINAL (Dec 2026): WAR FC chose the round-8 front, the full crest big across the front centre
+  D: { key: 'D', label: 'Final', name: 'Centre Crest', sub: 'Full WAR crest, big across the front centre: the hero of the kit' },
 };
-export const REC = 'A'; // recommended front, used on the product boards
+export const REC = 'D'; // the chosen front, used on the product boards (A/B/C kept for reference)
 // round 12: the Your Automotive Centre logo takes the open back leg (where the WAR crown was).
 // The back already carries WAR twice (wordmark + sash), so the crown was the one mark to give up.
 export const BACK_SPONSOR = true;
 const MARKS = {
   'fight-short': {
+    'front-D': [['crest', 1000, 1000, 800]],
     'front-A': [['crest', 712, 1530, 480]],
     'front-B': [['warWide', 574, 1250, 720, -83.4], ['crown', 806, 1520, 200]],
     'front-C': [['warWide', 748, 960, 450], ['crown', 700, 1420, 210]],
-    back: [['warWide', 1000, 905, 470], BACK_SPONSOR ? ['yac', 1282, 1232, 330] : ['crown', 1272, 1250, 230]],
+    back: [['warWide', 1000, 905, 560], BACK_SPONSOR ? ['yac', 1282, 1232, 330] : ['crown', 1272, 1250, 230]],
   },
   compression: {
+    'front-D': [['crest', 1000, 990, 560]],
     'front-A': [['crest', 790, 1480, 340]],
     'front-B': [['warWide', 690, 1280, 560, -87], ['crown', 852, 1560, 150]],
     'front-C': [['warWide', 808, 960, 340], ['crown', 790, 1430, 160]],
-    back: [['warWide', 1000, 885, 330], BACK_SPONSOR ? ['yac', 1178, 1168, 244] : ['crown', 1172, 1180, 180]],
+    back: [['warWide', 1000, 885, 420], BACK_SPONSOR ? ['yac', 1178, 1168, 244] : ['crown', 1172, 1180, 180]],
   },
 };
 // white claw-streak origins on the front per option (null = none)
 const FRONT_STREAKS = {
-  'fight-short': { A: [470, 1170], B: null, C: [460, 1660] },
-  compression: { A: [650, 1180], B: null, C: [650, 1580] },
+  'fight-short': { A: [470, 1170], B: null, C: [460, 1660], D: [452, 1560] },
+  compression: { A: [650, 1180], B: null, C: [650, 1580], D: [676, 1500] },
 };
+// red hip swipe per front option where it differs from ART.hipR (round 8 sat lower, under the crest)
+const FRONT_HIP = { 'fight-short': { D: [1455, 1185] }, compression: { D: [1336, 1110] } };
 const ART = {
   'fight-short': { sideL: [452, 1560], hipR: [1440, 1000] },
   compression: { sideL: [676, 1500], hipR: [1330, 1020] },
@@ -177,7 +183,7 @@ function art(c, cut, view) {
   const mir = view === 'back';
   const X = (x) => (mir ? W - x : x);
   const A = (a) => (mir ? 180 - a : a);
-  const { hipR } = ART[cut];
+  const hipR = (!mir && FRONT_HIP[cut][view.split('-')[1]]) || ART[cut].hipR;
   const sideL = mir ? ART[cut].sideL : FRONT_STREAKS[cut][view.split('-')[1]];
   const boxes = avoidBoxes(c, cut, view);
   // brushed accent at the outer hip (red on black / black on red), kept clear of the logos

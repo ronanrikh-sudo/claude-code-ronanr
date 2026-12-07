@@ -153,3 +153,7 @@ Round 1 for WAR FC used a flat tonal monogram, side panels and a lace tie. The u
 - Size it **below** the promotion's own mark in that view, and below the presenting sponsor's footprint, so the hierarchy is visibly promotion > presenting sponsor > sponsor.
 - Off-palette sponsor logos (here gold / yellow / blue) run in **one colour**, the same treatment as the existing sponsor (white on black, near-black on white). Show the as-supplied version beside the one-colour versions on the logo-system slide, and get the sponsor's sign-off.
 - Raster-only sponsor logos: trace by separating colour layers (`scripts/trace_sponsor.py`: alpha mask for the icon, the fill colour for the letters, the outline colour dropped so letters keep their spacing). Ask for their vector before production.
+
+### WAR FC final: the client went back to an earlier round
+- After three more rounds of front directions, WAR FC picked the round-8 front (crest big across the centre). Clients often return to an earlier version, so keep every round in git and restore an old layout as a new option (`front-D`) rather than reverting, so later approved changes (sides, sponsor) carry over.
+- The final deck drops the option-comparison slides and says "Final design" on the cover; next steps open with sign-off.

@@ -1,4 +1,4 @@
-# WAR FC × CAGECRAFT — Event Fight Shorts (proposal, round 11)
+# WAR FC × CAGECRAFT — Event Fight Shorts (final design)
 
 Pitch to WAR Fighting Championships for official event fight shorts, built in the
 `cagecraft-wholesale-process` format (see `.claude/skills/cagecraft-wholesale-process`).
@@ -11,13 +11,20 @@ Pitch to WAR Fighting Championships for official event fight shorts, built in th
 - Commercial: in-kind sponsorship (CAGECRAFT on posters, venue access, social features)
 - Sponsor added in round 12: **Your Automotive Centre** (raster PNG supplied; traced to vector)
 
-## Round 12 (current): Your Automotive Centre added
+## Final (December 2026): centre crest + Your Automotive Centre
+WAR FC chose the round-8 front: the **full WAR crest big across the front centre** (fight short 800 px, compression 560 px wide), with round 8's lower hip swipe and lower-left streaks. It is front option `D` and `REC = 'D'` in `shorts.mjs`; options A / B / C are kept in the code for reference.
+- Back wordmark back to its round-8 supporting size (560 / 420 px), with Your Automotive Centre in one colour on the open back leg (round 12).
+- Sides keep Benny's round-9 request: the same AX Carpentry wordmark on both sides, the sash stopping in spear tips either side of it.
+- Deck: the front-options slides are gone; 11 slides, `out/deck/WAR-FC-Fight-Shorts-Proposal-Final.pdf`. Next steps open with sign-off (WAR FC on the design, sponsors on their logos).
+- Before production: the sponsor's vector logo (the kit uses a trace of their PNG).
+
+## Round 12: Your Automotive Centre added
 - New sponsor logo on the **open back leg**, in the slot the WAR crown had (the back already carries WAR twice: wordmark + sash). Fight short 330 px wide, compression 244 px, both smaller than the WAR back wordmark so the hierarchy holds.
 - Run in **one colour** like AX Carpentry: white on the Black Corner, near-black on the White Corner. The supplied gold / yellow / blue logo is shown as-is on the logo-system slide for posters and socials.
 - Vectorised from the PNG by `scripts/trace_sponsor.py` (car from the alpha mask, letters from the yellow fills, blue outline dropped) → `assets/yac_paths.json`; `yacLogo()` in `brand.mjs`. Fine for mockups; ask the sponsor for their vector before production.
 - The crown can come back on the back leg with `BACK_SPONSOR = false` in `shorts.mjs`.
 - Deck: logo system gains a sponsor row (as supplied, one colour on each corner); placement map item 3 is the sponsor; partnership card and next steps mention it.
-- Front direction still `REC = 'A'` pending Benny's pick (one-line change).
+- Front direction was still `REC = 'A'` pending Benny's pick; see Final.
 
 ## Round 11: three front directions
 Benny rejected the diagonal WAR band, so the front is now presented as three options; the back, sides, sash and waistband are unchanged:
@@ -72,14 +79,14 @@ Round 1 (monogram) and round 2 (Smoke & Stone vs War Streaks) led here. The clie
 - Layout: big WAR FC crest across the upper front with AX on the lower leg; the back carries a matched WAR FC + AX pair on the hips
 
 ## Outputs
-- `out/deck/WAR-FC-Fight-Shorts-Proposal.pdf`: 14 slides (cover, 3 front-direction slides, two corners, logo system, logo placement, 4 product boards, details, full set, partnership)
+- `out/deck/WAR-FC-Fight-Shorts-Proposal-Final.pdf`: 11 slides (cover, two corners, logo system, logo placement, 4 product boards, details, full set, partnership)
 - `out/products/{fight-short,compression}_{black,white}_{front,back,side-wordmark,side-sash}.png`: 2000×2500 mockups
 
 ## Build
 ```bash
 cd war-fc-kit
 node scripts/measure_logos.mjs
-node scripts/build.mjs out/products
+node scripts/build.mjs out/products   # or: node scripts/build.mjs out/products _back (filter)
 python3 scripts/crop_cutouts.py
 node scripts/boards.mjs
 ```

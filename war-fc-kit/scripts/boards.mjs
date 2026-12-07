@@ -78,14 +78,14 @@ function cover() {
   return `<div class="slide dark">
     ${monoBg(1920, 1080, '#171717', 1.1)}
     <div style="position:absolute;inset:0;background:radial-gradient(ellipse 60% 55% at 50% 45%,rgba(13,13,13,.0) 0%,rgba(13,13,13,.85) 75%)"></div>
-    <div style="position:absolute;left:84px;top:72px" class="kicker">Event fight shorts · Uniform proposal</div>
+    <div style="position:absolute;left:84px;top:72px" class="kicker">Event fight shorts · Final design</div>
     <div style="position:absolute;right:84px;top:66px" class="credit">Designed by ${CC_LIGHT}</div>
     <div style="position:absolute;left:0;right:0;top:230px;display:flex;justify-content:center">${svgOf(logo, 960)}</div>
     <div style="position:absolute;left:0;right:0;top:668px;text-align:center">
       <div style="font:900 44px/1 'Inter Display';letter-spacing:.2em;text-transform:uppercase">Official <span class="red">Fight Shorts</span></div>
       <div class="sub" style="margin-top:20px;font-size:22px">Fight Short &amp; Compression Short — Black Corner and White Corner, front and back</div>
     </div>
-    <div class="foot"><div class="pg" style="color:#777;display:flex;align-items:center;gap:14px">PRESENTING SPONSOR ${svgOf(axLogo('#9a9a98'), 44)}</div><div class="pg" style="color:#777">NOVEMBER 2026</div></div>
+    <div class="foot"><div class="pg" style="color:#777;display:flex;align-items:center;gap:14px">PRESENTING SPONSOR ${svgOf(axLogo('#9a9a98'), 44)}</div><div class="pg" style="color:#777">DECEMBER 2026</div></div>
   </div>`;
 }
 
@@ -134,9 +134,9 @@ function logoSystemSlide(n) {
     ${header('Logo system', 'Every logo, <span class="red">designed in</span>', 'Each brand gets a lockup made for its place on the kit, so the logos look designed in, not stuck on.')}
     <div style="position:absolute;left:84px;right:84px;top:236px;display:flex;flex-direction:column;gap:22px">
       ${row('WAR Fighting Championships', [
-        tile(svgOf(warLogo(L, ['Crown', 'WAR', 'FIGHTING_CHAMPIONSHIPS']), 250), 'Full crest · front (Option A)', 'Big and level on the lower left leg.'),
-        tile(svgOf(warLogo(L, ['WAR', 'FIGHTING_CHAMPIONSHIPS']), 290), 'Long wordmark · back (and front B, C)', 'Below the back waistband; vertical (B) or level (C) on the front.'),
-        tile(svgOf(warLogo(L, ['Crown']), 120), 'Crown · front B, C and crest bar', 'On its own on the front leg in B and C, and in the waistband.'),
+        tile(svgOf(warLogo(L, ['Crown', 'WAR', 'FIGHTING_CHAMPIONSHIPS']), 250), 'Full crest · front', 'The hero: big across the front centre.'),
+        tile(svgOf(warLogo(L, ['WAR', 'FIGHTING_CHAMPIONSHIPS']), 290), 'Long wordmark · back', 'Supporting: smaller, below the back waistband.'),
+        tile(svgOf(warLogo(L, ['Crown']), 120), 'Crown · waistband crest bar', 'Between the spear bars, front and back of the waistband.'),
       ])}
       ${row('AX Carpentry · presenting sponsor  /  CAGECRAFT · kit partner', [
         tile(svgOf(axLogo(WHITE), 120), 'AX logo · as supplied', 'Their primary logo, for posters and socials.'),
@@ -168,13 +168,13 @@ function placementSlide(n) {
       <div class="kicker" style="position:absolute;left:-20px;right:-20px;bottom:-30px;text-align:center;font-size:11px">${label}</div></div>`;
   };
   const figs = [
-    fig('front', [[960, 1690, 1], [1132, 1730, 5], [1186, 716, 6], [556, 716, 7]], 'Front (Option A)'),
+    fig('front', [[1452, 905, 1], [1132, 1730, 5], [1186, 716, 6], [556, 716, 7]], 'Front'),
     fig('back', [[1335, 905, 2], [1522, 1196, 3], [1200, 716, 6]], 'Back'),
     fig('side-wordmark', [[1045, 880, 4]], 'Side · wearer’s right'),
     fig('side-sash', [[1240, 860, 4], [1330, 1060, 5]], 'Side · wearer’s left'),
   ];
   const rows = [
-    ['WAR FC crest (hero)', 'Option A: big and level on the lower left leg. See the three front directions.'],
+    ['WAR FC crest (hero)', 'The largest logo on the kit, big across the front centre.'],
     ['WAR FC wordmark', 'Supporting: level and smaller, across the back below the waistband.'],
     ['Your Automotive Centre', 'Sponsor: one colour on the open back leg.'],
     ['AX Carpentry wordmark', 'Presenting sponsor: the same wordmark runs the full height of both sides.'],
@@ -222,10 +222,10 @@ function detailsSlide(n) {
   return `<div class="slide light">
     ${header('Up close', 'The <span class="red">details</span>', '')}
     <div style="position:absolute;left:84px;right:84px;top:240px;display:flex;justify-content:space-between">
-      ${crop('fight-short_black_front', 420, 1200, 600, 690, 'WAR crest · Option A', 'The full WAR FC crest, big and level on the lower left leg, with claw streaks above.')}
+      ${crop('fight-short_black_front', 560, 610, 880, 1012, 'WAR crest · front', 'The full WAR FC crest, big across the front centre: the hero of the kit.')}
       ${crop('fight-short_black_side-wordmark', 700, 830, 600, 690, 'AX side wordmark', 'AX monogram and CARPENTRY run the full height of the side, made for side-on and action shots.')}
       ${crop('fight-short_black_front', 1100, 1150, 520, 598, 'PROVE YOU BELONG sash', 'Black italic lettering flanked by the WAR spear bars, with red keylines.')}
-      ${crop('fight-short_black_side-sash', 760, 900, 600, 690, 'Sash side', 'The sash wraps round and stops in spear tips either side of the AX wordmark.')}
+      ${crop('fight-short_black_back', 1032, 958, 500, 575, 'Your Automotive Centre', 'Sponsor logo in one colour on the open back leg.')}
     </div>
     ${footer(n)}
   </div>`;
@@ -258,7 +258,7 @@ function partnershipSlide(n) {
     <div style="position:absolute;left:84px;right:84px;top:640px">
       <div class="kicker">Next steps</div>
       <div style="display:flex;gap:40px;margin-top:22px" class="note">
-        ${[['1', 'Pick a front direction (A, B or C); sponsors sign off their logos.'], ['2', 'Pick the cut(s): Fight Short, Compression, or both.'], ['3', 'Fighter roster: sizes per corner and event date.'], ['4', 'We lock production and the sponsorship schedule.']]
+        ${[['1', 'Sign-off: WAR FC approves the final design; sponsors approve their logos.'], ['2', 'Pick the cut(s): Fight Short, Compression, or both.'], ['3', 'Fighter roster: sizes per corner and event date.'], ['4', 'We lock production and the sponsorship schedule.']]
           .map(([i, t]) => `<div style="display:flex;gap:14px;align-items:flex-start;flex:1"><span class="num">${i}</span><div>${t}</div></div>`).join('')}
       </div>
     </div>
@@ -267,14 +267,14 @@ function partnershipSlide(n) {
 }
 
 const P = PRODUCTS, C = CONCEPTS;
+// final deck: the chosen front only (the round-11 front-options slides are no longer needed)
 const slides = [
-  cover(), optionsSlide([P['fight-short']], C.black, 2), optionsSlide([P.compression], C.black, 3), optionsSlide([P['fight-short'], P.compression], C.white, 4),
-  directionsSlide(5), logoSystemSlide(6), placementSlide(7),
-  productSlide(P['fight-short'], C.black, 8), productSlide(P['fight-short'], C.white, 9),
-  productSlide(P.compression, C.black, 10), productSlide(P.compression, C.white, 11),
-  detailsSlide(12), lineupSlide(13), partnershipSlide(14),
+  cover(), directionsSlide(2), logoSystemSlide(3), placementSlide(4),
+  productSlide(P['fight-short'], C.black, 5), productSlide(P['fight-short'], C.white, 6),
+  productSlide(P.compression, C.black, 7), productSlide(P.compression, C.white, 8),
+  detailsSlide(9), lineupSlide(10), partnershipSlide(11),
 ];
-const names = ['01_cover', '02_front-options-fight-short', '03_front-options-compression', '04_front-options-white-corner', '05_two-corners', '06_logo-system', '07_logo-placement', '08_fight-short-black', '09_fight-short-white', '10_compression-black', '11_compression-white', '12_details', '13_full-set', '14_partnership'];
+const names = ['01_cover', '02_two-corners', '03_logo-system', '04_logo-placement', '05_fight-short-black', '06_fight-short-white', '07_compression-black', '08_compression-white', '09_details', '10_full-set', '11_partnership'];
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2 });
@@ -297,7 +297,7 @@ for (const f of pngs) {
 const pdfPage = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 await pdfPage.setContent(`<!doctype html><html><head><style>@page{size:1920px 1080px;margin:0}body{margin:0}img{width:1920px;height:1080px;display:block;page-break-after:always}</style></head><body>${jpgs
   .map((j) => `<img src="data:image/jpeg;base64,${fs.readFileSync(j).toString('base64')}">`).join('')}</body></html>`, { waitUntil: 'load' });
-await pdfPage.pdf({ path: path.join(OUT, 'WAR-FC-Fight-Shorts-Proposal.pdf'), width: '1920px', height: '1080px', printBackground: true });
+await pdfPage.pdf({ path: path.join(OUT, 'WAR-FC-Fight-Shorts-Proposal-Final.pdf'), width: '1920px', height: '1080px', printBackground: true });
 for (const j of jpgs) fs.unlinkSync(j);
 await browser.close();
 console.log('pdf done');
