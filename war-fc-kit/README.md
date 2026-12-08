@@ -79,13 +79,15 @@ Round 1 (monogram) and round 2 (Smoke & Stone vs War Streaks) led here. The clie
 - White splash replaced by slim tapered streaks that stop short of every logo
 - Layout: big WAR FC crest across the upper front with AX on the lower leg; the back carries a matched WAR FC + AX pair on the hips
 
-## Event collateral: All Access pass (Dec 2026)
-Lanyard credential in the WAR FC poster look: black ground, red smoke and light rays behind the logo, faint cage mesh, tall condensed white type (Bebas Neue / Oswald), red spear rules and the red outline date box.
-- **Size:** A6 portrait, 105 × 148 mm trim + 3 mm bleed. The printer punches a 15 × 3 mm slot centred 4.5 mm below the top edge and rounds the corners 3 mm (not in the print file; shown on the previews and mockup).
-- **Front:** PRESENTED BY AX CARPENTRY, the full WAR FC logo as the hero, event 01, ALL ACCESS / PASS, date box, venue, sponsor strip in one-colour white (AX Carpentry, Your Automotive Centre, RAB Trades, CAGECRAFT). **Back:** crown, ALL ACCESS PASS, conditions of access, event details, PROVE YOU BELONG banner.
-- RAB Trades logo from Benny's SPONSOR LOGOS email (`assets/src/rab-trades.png`). Western Sydney Convention Centre logo not supplied, so the venue appears as text; add it to the strip when it arrives.
-- For the second show change `EVENT` at the top of `scripts/pass.mjs` and rerun `node scripts/pass.mjs`.
-- Outputs: `out/pass/WAR-FC-All-Access-Pass-Print.pdf` (2 pages, vector type and logos over a 400 dpi background), `-Front.png` / `-Back.png` (300 dpi previews), `-Mockup.png`.
+## Event collateral: All Access pass + lanyard (Dec 2026)
+Lanyard credential in the WAR FC poster look: black ground, smoke and light rays behind the logo, faint cage mesh, tall condensed white type (Bebas Neue / Oswald), red spear rules and a red outline box.
+- **Reusable:** no event number, date or venue, so one print run covers every WAR FC show. The red box reads OFFICIAL CREDENTIAL.
+- **Two looks:** Option 1 red (the client's pick from v1: red smoke and rays) and Option 2 dark (blacked out: tight red glow, charcoal smoke, white stadium lights). Same layout; only the atmosphere changes (`TONES` in `scripts/pass.mjs`).
+- **Pass size:** A6 portrait, 105 × 148 mm trim + 3 mm bleed. The printer punches a 15 × 3 mm slot centred 4.5 mm below the top edge and rounds the corners 3 mm (not in the print file; shown on the previews and mockups).
+- **Front:** PRESENTED BY AX CARPENTRY, the full WAR FC logo as the hero, ALL ACCESS / PASS, OFFICIAL CREDENTIAL, sponsor strip in one-colour white (AX Carpentry, Your Automotive Centre, RAB Trades, CAGECRAFT). **Back:** crown, ALL ACCESS PASS, conditions of access, WAR FIGHTING CHAMPIONSHIPS + PROVE YOU BELONG banner, sponsor strip.
+- **Lanyard:** 25 × 900 mm strap, one-colour print on black with red edge rules and quiet tonal streaks. The WAR FC logo is the hero (44 mm), placed just above the clip so it sits on the chest; Your Automotive Centre is the biggest sponsor (36 mm; the WAR owner also owns YAC); then small emblems (AX monogram, RAB TRADES wordmark, CAGECRAFT emblem) between red crowns and dots. The two 450 mm halves are rotated 180° against each other so both sides read from the neck down whichever way the ends are crimped; the last 15 mm at each end is kept clear for the crimp.
+- RAB Trades logo from Benny's SPONSOR LOGOS email (`assets/src/rab-trades.png`): full badge on the pass, the RAB TRADES wordmark alone on the lanyard (the ring text would be unreadable at 25 mm).
+- Rerun `node scripts/pass.mjs`. Outputs in `out/pass/`: `WAR-FC-All-Access-Pass-Option-{1,2}-Print.pdf` (2 pages each, vector type and logos over a 400 dpi background), `-Option-{1,2}-{Front,Back}.png` (300 dpi previews), `WAR-FC-Lanyard-Print.pdf` (900 × 25 mm vector), `WAR-FC-Lanyard-Preview.png`, `WAR-FC-All-Access-Pass-Options-Mockup.png`, `WAR-FC-Lanyard-Mockup.png`.
 
 ## Outputs
 - `out/deck/WAR-FC-Fight-Shorts-Proposal-Final.pdf`: 11 slides (cover, two corners, logo system, logo placement, 4 product boards, details, full set, partnership)
@@ -99,4 +101,4 @@ node scripts/build.mjs out/products   # or: node scripts/build.mjs out/products 
 python3 scripts/crop_cutouts.py
 node scripts/boards.mjs
 ```
-Scripts: `brand.mjs` (logo groups, recolouring, CAGECRAFT emblem), `kit.mjs` (shared rendering kit from the Rival pipeline), `shorts.mjs` (both cuts, both corners, waistband panel, crest bar, sash, streaks, logo slots); `textures.py` (round-2 smoke and stone, kept for reference), `boards.mjs` (deck), `trace_emblem.py` (emblem vectorising), `trace_sponsor.py` (Your Automotive Centre vectorising), `pass.mjs` (All Access lanyard pass).
+Scripts: `brand.mjs` (logo groups, recolouring, CAGECRAFT emblem), `kit.mjs` (shared rendering kit from the Rival pipeline), `shorts.mjs` (both cuts, both corners, waistband panel, crest bar, sash, streaks, logo slots); `textures.py` (round-2 smoke and stone, kept for reference), `boards.mjs` (deck), `trace_emblem.py` (emblem vectorising), `trace_sponsor.py` (Your Automotive Centre vectorising), `pass.mjs` (All Access pass options and lanyard).
