@@ -4,3 +4,4 @@ out/tex/
 out/products/*.svg
 out/products/cutouts/
 out/products/cutouts_cropped/
+out/pass/tmp/

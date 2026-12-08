@@ -79,6 +79,14 @@ Round 1 (monogram) and round 2 (Smoke & Stone vs War Streaks) led here. The clie
 - White splash replaced by slim tapered streaks that stop short of every logo
 - Layout: big WAR FC crest across the upper front with AX on the lower leg; the back carries a matched WAR FC + AX pair on the hips
 
+## Event collateral: All Access pass (Dec 2026)
+Lanyard credential in the WAR FC poster look: black ground, red smoke and light rays behind the logo, faint cage mesh, tall condensed white type (Bebas Neue / Oswald), red spear rules and the red outline date box.
+- **Size:** A6 portrait, 105 × 148 mm trim + 3 mm bleed. The printer punches a 15 × 3 mm slot centred 4.5 mm below the top edge and rounds the corners 3 mm (not in the print file; shown on the previews and mockup).
+- **Front:** PRESENTED BY AX CARPENTRY, the full WAR FC logo as the hero, event 01, ALL ACCESS / PASS, date box, venue, sponsor strip in one-colour white (AX Carpentry, Your Automotive Centre, RAB Trades, CAGECRAFT). **Back:** crown, ALL ACCESS PASS, conditions of access, event details, PROVE YOU BELONG banner.
+- RAB Trades logo from Benny's SPONSOR LOGOS email (`assets/src/rab-trades.png`). Western Sydney Convention Centre logo not supplied, so the venue appears as text; add it to the strip when it arrives.
+- For the second show change `EVENT` at the top of `scripts/pass.mjs` and rerun `node scripts/pass.mjs`.
+- Outputs: `out/pass/WAR-FC-All-Access-Pass-Print.pdf` (2 pages, vector type and logos over a 400 dpi background), `-Front.png` / `-Back.png` (300 dpi previews), `-Mockup.png`.
+
 ## Outputs
 - `out/deck/WAR-FC-Fight-Shorts-Proposal-Final.pdf`: 11 slides (cover, two corners, logo system, logo placement, 4 product boards, details, full set, partnership)
 - `out/products/{fight-short,compression}_{black,white}_{front,back,side-wordmark,side-sash}.png`: 2000×2500 mockups
@@ -91,4 +99,4 @@ node scripts/build.mjs out/products   # or: node scripts/build.mjs out/products 
 python3 scripts/crop_cutouts.py
 node scripts/boards.mjs
 ```
-Scripts: `brand.mjs` (logo groups, recolouring, CAGECRAFT emblem), `kit.mjs` (shared rendering kit from the Rival pipeline), `shorts.mjs` (both cuts, both corners, waistband panel, crest bar, sash, streaks, logo slots); `textures.py` (round-2 smoke and stone, kept for reference), `boards.mjs` (deck), `trace_emblem.py` (emblem vectorising), `trace_sponsor.py` (Your Automotive Centre vectorising).
+Scripts: `brand.mjs` (logo groups, recolouring, CAGECRAFT emblem), `kit.mjs` (shared rendering kit from the Rival pipeline), `shorts.mjs` (both cuts, both corners, waistband panel, crest bar, sash, streaks, logo slots); `textures.py` (round-2 smoke and stone, kept for reference), `boards.mjs` (deck), `trace_emblem.py` (emblem vectorising), `trace_sponsor.py` (Your Automotive Centre vectorising), `pass.mjs` (All Access lanyard pass).

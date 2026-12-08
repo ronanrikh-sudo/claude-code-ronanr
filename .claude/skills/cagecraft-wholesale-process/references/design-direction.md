@@ -158,3 +158,9 @@ Round 1 for WAR FC used a flat tonal monogram, side panels and a lace tie. The u
 - After three more rounds of front directions, WAR FC picked the round-8 front (crest big across the centre). Clients often return to an earlier version, so keep every round in git and restore an old layout as a new option (`front-D`) rather than reverting, so later approved changes (sides, sponsor) carry over.
 - The final deck drops the option-comparison slides and says "Final design" on the cover; next steps open with sign-off.
 - Fight shorts have two side panels: when a second sponsor joins, giving them one side (vertical, one colour, off the seams and splits) is the natural upgrade from a back-leg slot. Keep the presenting sponsor on the side the design frames (here the sash side), and point out the count of placements per sponsor so the hierarchy is a choice, not an accident.
+
+### Event collateral (WAR FC All Access pass)
+- Match the client's own fight posters, not our kit boards: their ground (black, red smoke, light rays, cage mesh), their type (tall condensed caps: Bebas Neue / Oswald are close OFL matches), their red rules and outline date box, and their sponsor strip (one-colour white logos along the foot).
+- The promotion logo is the hero; the credential word (ALL ACCESS) is big but clearly second. Keep a clear zone for the lanyard slot.
+- Print spec: A6 (105 × 148 mm) + 3 mm bleed, slot 15 × 3 mm top centre, 3 mm corners; the print PDF carries no slot or corners (the printer die-cuts), the previews and mockup do. Vector type and logos over a 400 dpi raster atmosphere (`war-fc-kit/scripts/pass.mjs`).
+- Pull sponsor logos from the client's emails before drawing anything; a logo nobody has supplied goes in as text (venue name), never a trace of a poster screenshot.

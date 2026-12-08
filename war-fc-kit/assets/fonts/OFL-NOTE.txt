@@ -1,2 +1,4 @@
 Saira (italic, latin subset, variable weight) from Google Fonts, licensed under the SIL Open Font License 1.1.
 Used for the PROVE YOU BELONG sash on the WAR FC shorts mockups.
+Bebas Neue (400) and Oswald (300-600), latin subsets via Fontsource, SIL Open Font License 1.1.
+Used for the All Access pass (scripts/pass.mjs), matching the tall condensed type on the WAR FC posters.
