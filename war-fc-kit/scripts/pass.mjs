@@ -16,6 +16,7 @@
 //   WAR-FC-Lanyard-Preview.png    the strap artwork in three rows
 //   WAR-FC-All-Access-Pass-Options-Mockup.png   both options hanging on the lanyard
 //   WAR-FC-Lanyard-Mockup.png                   lanyard hero shot with the Option 1 pass
+//   WAR-FC-All-Access-Pass-Option-2-Mockup-9x16.png   portrait shot: Option 2 with the whole lanyard
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -308,44 +309,7 @@ function lanyardHalf() {
 const lanyardInner = (half) => `<g transform="rotate(180 ${HALF / 2} ${LW / 2})">${half}</g><g transform="translate(${HALF} 0)">${half}</g>`;
 
 // ---- mockups --------------------------------------------------------------------------------------
-function scene({ MW, MH, pxW, passes, cardTop, crimpY, spread }) {
-  const r = rng(91);
-  let specks = '';
-  for (let i = 0; i < 260; i++) specks += `<circle cx="${n2(r() * MW)}" cy="${n2(r() * MH)}" r="${n2(0.05 + r() * 0.12)}" fill="#fff" opacity="${n2(0.03 + r() * 0.07)}"/>`;
-  // a strap from a point off the top edge to the crimp; the art runs neck -> clip along it
-  const strap = (id, x0, y0, x1, y1) => {
-    const deg = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI, len = Math.hypot(x1 - x0, y1 - y0), hw = LW / 2;
-    return `<g transform="translate(${n2(x0)} ${n2(y0)}) rotate(${n2(deg)})">
-      <clipPath id="${id}"><path d="M0,${-hw} L${n2(len - 14)},${-hw} L${n2(len)},-7 L${n2(len)},7 L${n2(len - 14)},${hw} L0,${hw} Z"/></clipPath>
-      <g filter="url(#strapshadow)"><g clip-path="url(#${id})">
-        <use href="#strapart" transform="translate(${n2(len - HALF)} ${-hw})"/>
-        <rect x="-2" y="${-hw}" width="${n2(len + 4)}" height="${LW}" fill="url(#strapshade)"/>
-      </g></g></g>`;
-  };
-  const hang = ({ png, cx, rot, id }) => {
-    const top = cardTop;
-    const card = `<g filter="url(#cardshadow)"><image href="${png}" x="${cx - TW / 2}" y="${top}" width="${TW}" height="${TH}"/></g>
-      <path d="M${cx - TW / 2 + CORNER},${top} H${cx + TW / 2 - CORNER} Q${cx + TW / 2},${top} ${cx + TW / 2},${top + CORNER} V${top + TH - CORNER} Q${cx + TW / 2},${top + TH} ${cx + TW / 2 - CORNER},${top + TH} H${cx - TW / 2 + CORNER} Q${cx - TW / 2},${top + TH} ${cx - TW / 2},${top + TH - CORNER} V${top + CORNER} Q${cx - TW / 2},${top} ${cx - TW / 2 + CORNER},${top} Z
-        M${cx - SLOT.w / 2 + 1.5},${top + SLOT.top} H${cx + SLOT.w / 2 - 1.5} A1.5,1.5 0 0 1 ${cx + SLOT.w / 2 - 1.5},${top + SLOT.top + SLOT.h} H${cx - SLOT.w / 2 + 1.5} A1.5,1.5 0 0 1 ${cx - SLOT.w / 2 + 1.5},${top + SLOT.top} Z"
-        fill="url(#gloss)" fill-rule="evenodd"/>`;
-    const slotMid = top + SLOT.top + SLOT.h / 2;
-    const hook = `<clipPath id="${id}-hookclip"><rect x="${cx - 20}" y="0" width="40" height="${slotMid}"/></clipPath>
-      <g clip-path="url(#${id}-hookclip)">
-        <path d="M${cx},${crimpY + 17.5} V${slotMid - 2.6} Q${cx},${slotMid + 0.6} ${cx + 3},${slotMid + 0.6}" fill="none" stroke="url(#metalV)" stroke-width="2.4" stroke-linecap="round"/></g>
-      <rect x="${cx - 2.1}" y="${crimpY + 13.2}" width="4.2" height="5.2" rx="1.2" fill="url(#metalH)"/>
-      <circle cx="${cx}" cy="${crimpY + 10.6}" r="3.3" fill="none" stroke="url(#metalV)" stroke-width="1.25"/>`;
-    const crimp = `<rect x="${cx - 8.5}" y="${crimpY - 1}" width="17" height="8.6" rx="1.6" fill="url(#metalH)"/>
-      <path d="M${cx - 7.6},${crimpY + 1.5} H${cx + 7.6} M${cx - 7.6},${crimpY + 5.2} H${cx + 7.6}" stroke="#6d6d6d" stroke-width="0.35" opacity="0.8"/>
-      <rect x="${cx - 8.5}" y="${crimpY - 1}" width="17" height="8.6" rx="1.6" fill="none" stroke="#3a3a3a" stroke-width="0.25"/>`;
-    return `${strap(id + 'L', cx - spread, -8, cx - 5, crimpY + 1)}${strap(id + 'R', cx + spread, -8, cx + 5, crimpY + 1)}
-      <g transform="rotate(${rot} ${cx} ${crimpY + 4})">${crimp}<g>${card}</g>${hook}</g>`;
-  };
-  return `<!doctype html><html><head><meta charset="utf-8">${FONTS}<style>html,body{margin:0;background:#0b0b0b}</style></head><body>
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MW} ${MH}" width="${pxW}" height="${pxW * MH / MW}" style="display:block">
-  <defs>
-    <g id="strapart">${lanyardHalf()}</g>
-    <radialGradient id="bgr" cx="0.5" cy="0.2" r="0.9"><stop offset="0" stop-color="#2a2a2a"/><stop offset="0.55" stop-color="#151515"/><stop offset="1" stop-color="#060606"/></radialGradient>
-    <radialGradient id="redbloom" cx="0.5" cy="0.6" r="0.5"><stop offset="0" stop-color="#ED1C24" stop-opacity="0.13"/><stop offset="1" stop-color="#ED1C24" stop-opacity="0"/></radialGradient>
+const MOCK_DEFS = `
     <filter id="cardshadow" x="-30%" y="-20%" width="160%" height="150%">
       <feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dx="3" dy="9" result="b"/><feFlood flood-color="#000" flood-opacity="0.75"/><feComposite in2="b" operator="in" result="s"/>
       <feGaussianBlur in="SourceAlpha" stdDeviation="0.8"/><feOffset dx="0.6" dy="1.4" result="b2"/><feFlood flood-color="#000" flood-opacity="0.6"/><feComposite in2="b2" operator="in" result="s2"/>
@@ -357,11 +321,115 @@ function scene({ MW, MH, pxW, passes, cardTop, crimpY, spread }) {
     <linearGradient id="metalH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset="0.35" stop-color="#a9a9a9"/><stop offset="0.55" stop-color="#e2e2e2"/><stop offset="1" stop-color="#6b6b6b"/></linearGradient>
     <linearGradient id="metalV" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a7a7a"/><stop offset="0.4" stop-color="#f2f2f2"/><stop offset="0.7" stop-color="#bdbdbd"/><stop offset="1" stop-color="#5e5e5e"/></linearGradient>
     <linearGradient id="strapshade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0.35"/><stop offset="0.25" stop-color="#fff" stop-opacity="0.04"/><stop offset="0.7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.4"/></linearGradient>
+`;
+
+// metal crimp + J-hook + the card, tilted slightly about the crimp
+function badge({ png, cx, rot, id, cardTop, crimpY }) {
+    const top = cardTop;
+    const card = `<g filter="url(#cardshadow)"><image href="${png}" x="${cx - TW / 2}" y="${top}" width="${TW}" height="${TH}"/></g>
+      <path d="M${cx - TW / 2 + CORNER},${top} H${cx + TW / 2 - CORNER} Q${cx + TW / 2},${top} ${cx + TW / 2},${top + CORNER} V${top + TH - CORNER} Q${cx + TW / 2},${top + TH} ${cx + TW / 2 - CORNER},${top + TH} H${cx - TW / 2 + CORNER} Q${cx - TW / 2},${top + TH} ${cx - TW / 2},${top + TH - CORNER} V${top + CORNER} Q${cx - TW / 2},${top} ${cx - TW / 2 + CORNER},${top} Z
+        M${cx - SLOT.w / 2 + 1.5},${top + SLOT.top} H${cx + SLOT.w / 2 - 1.5} A1.5,1.5 0 0 1 ${cx + SLOT.w / 2 - 1.5},${top + SLOT.top + SLOT.h} H${cx - SLOT.w / 2 + 1.5} A1.5,1.5 0 0 1 ${cx - SLOT.w / 2 + 1.5},${top + SLOT.top} Z"
+        fill="url(#gloss)" fill-rule="evenodd" stroke="#fff" stroke-opacity="0.16" stroke-width="0.22"/>`;
+    const slotMid = top + SLOT.top + SLOT.h / 2;
+    const hook = `<clipPath id="${id}-hookclip"><rect x="${cx - 20}" y="0" width="40" height="${slotMid}"/></clipPath>
+      <g clip-path="url(#${id}-hookclip)">
+        <path d="M${cx},${crimpY + 17.5} V${slotMid - 2.6} Q${cx},${slotMid + 0.6} ${cx + 3},${slotMid + 0.6}" fill="none" stroke="url(#metalV)" stroke-width="2.4" stroke-linecap="round"/></g>
+      <rect x="${cx - 2.1}" y="${crimpY + 13.2}" width="4.2" height="5.2" rx="1.2" fill="url(#metalH)"/>
+      <circle cx="${cx}" cy="${crimpY + 10.6}" r="3.3" fill="none" stroke="url(#metalV)" stroke-width="1.25"/>`;
+    const crimp = `<rect x="${cx - 8.5}" y="${crimpY - 1}" width="17" height="8.6" rx="1.6" fill="url(#metalH)"/>
+      <path d="M${cx - 7.6},${crimpY + 1.5} H${cx + 7.6} M${cx - 7.6},${crimpY + 5.2} H${cx + 7.6}" stroke="#6d6d6d" stroke-width="0.35" opacity="0.8"/>
+      <rect x="${cx - 8.5}" y="${crimpY - 1}" width="17" height="8.6" rx="1.6" fill="none" stroke="#3a3a3a" stroke-width="0.25"/>`;
+    return `<g transform="rotate(${rot} ${cx} ${crimpY + 4})">${crimp}<g>${card}</g>${hook}</g>`;
+}
+const specks = (MW, MH, seed, n) => {
+  const r = rng(seed);
+  let out = '';
+  for (let i = 0; i < n; i++) out += `<circle cx="${n2(r() * MW)}" cy="${n2(r() * MH)}" r="${n2(0.05 + r() * 0.12)}" fill="#fff" opacity="${n2(0.03 + r() * 0.07)}"/>`;
+  return out;
+};
+
+function scene({ MW, MH, pxW, passes, cardTop, crimpY, spread }) {
+  // a strap from a point off the top edge to the crimp; the art runs neck -> clip along it
+  const strap = (id, x0, y0, x1, y1) => {
+    const deg = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI, len = Math.hypot(x1 - x0, y1 - y0), hw = LW / 2;
+    return `<g transform="translate(${n2(x0)} ${n2(y0)}) rotate(${n2(deg)})">
+      <clipPath id="${id}"><path d="M0,${-hw} L${n2(len - 14)},${-hw} L${n2(len)},-7 L${n2(len)},7 L${n2(len - 14)},${hw} L0,${hw} Z"/></clipPath>
+      <g filter="url(#strapshadow)"><g clip-path="url(#${id})">
+        <use href="#strapart" transform="translate(${n2(len - HALF)} ${-hw})"/>
+        <rect x="-2" y="${-hw}" width="${n2(len + 4)}" height="${LW}" fill="url(#strapshade)"/>
+      </g></g></g>`;
+  };
+  const hang = (p) => `${strap(p.id + 'L', p.cx - spread, -8, p.cx - 5, crimpY + 1)}${strap(p.id + 'R', p.cx + spread, -8, p.cx + 5, crimpY + 1)}${badge({ ...p, cardTop, crimpY })}`;
+  return `<!doctype html><html><head><meta charset="utf-8">${FONTS}<style>html,body{margin:0;background:#0b0b0b}</style></head><body>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MW} ${MH}" width="${pxW}" height="${pxW * MH / MW}" style="display:block">
+  <defs>
+    <g id="strapart">${lanyardHalf()}</g>
+    <radialGradient id="bgr" cx="0.5" cy="0.2" r="0.9"><stop offset="0" stop-color="#2a2a2a"/><stop offset="0.55" stop-color="#151515"/><stop offset="1" stop-color="#060606"/></radialGradient>
+    <radialGradient id="redbloom" cx="0.5" cy="0.6" r="0.5"><stop offset="0" stop-color="#ED1C24" stop-opacity="0.13"/><stop offset="1" stop-color="#ED1C24" stop-opacity="0"/></radialGradient>
+    ${MOCK_DEFS}
   </defs>
   <rect width="${MW}" height="${MH}" fill="url(#bgr)"/>
   <rect width="${MW}" height="${MH}" fill="url(#redbloom)"/>
-  ${specks}
+  ${specks(MW, MH, 91, 260)}
   ${passes.map(hang).join('')}
+  </svg></body></html>`;
+}
+
+// Portrait shot of the whole lanyard: the strap laid out as a loop (round over the top, as if around a
+// neck, straight tangents down to the crimp) with the pass below. The strap is drawn in short pieces
+// along that path so the print bends round the curve.
+function loopScene({ MW, MH, pxW, png, rot, topY, bottom = 30, off = 4.2, tuck = 6 }) {
+  const cx = MW / 2, hw = LW / 2, TP = 18, PW = 4.5;  // taper into the crimp: length, pinched half-width
+  const cardTop = MH - bottom - TH, crimpY = cardTop - 28, qy = crimpY + 1;
+  const geo = (R) => {
+    const cy = topY + R, dy = qy - cy, d = Math.hypot(off, dy), tl = Math.sqrt(d * d - R * R), b = Math.acos(R / d);
+    const a1 = Math.atan2(dy, -off) + b, a2 = Math.atan2(dy, off) - b + 2 * Math.PI;
+    return { R, cy, tl, a1, a2, arc: R * (a2 - a1) };
+  };
+  // pick the radius that uses the visible strap length (900 mm less what tucks into the crimp each end)
+  let lo = 20, hi = (qy - topY) / 2 - 1;
+  for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2, t = geo(m); if (2 * t.tl + t.arc < LL - 2 * tuck) lo = m; else hi = m; }
+  const g = geo((lo + hi) / 2);
+  const P = (a) => [cx + g.R * Math.cos(a), g.cy + g.R * Math.sin(a)];
+  let n = 0;
+  const piece = ([x, y], ang, s0, len, clipD) => {
+    n++;
+    return `<g transform="translate(${n2(x)} ${n2(y)}) rotate(${(ang * 180 / Math.PI).toFixed(3)})">
+      <clipPath id="lp${n}"><path d="${clipD}"/></clipPath>
+      <g clip-path="url(#lp${n})"><use href="#fullart" transform="translate(${(-(s0 + tuck)).toFixed(3)} ${-hw})"/>
+        <rect x="-2" y="${-hw}" width="${n2(len + 4)}" height="${LW}" fill="url(#strapshade)"/></g></g>`;
+  };
+  const Ql = [cx - off, qy], Qr = [cx + off, qy], T1 = P(g.a1), T2 = P(g.a2);
+  let strap = piece(Ql, Math.atan2(T1[1] - Ql[1], T1[0] - Ql[0]), 0, g.tl,
+    `M0,${-PW} L${TP},${-hw} L${n2(g.tl + 0.6)},${-hw} L${n2(g.tl + 0.6)},${hw} L${TP},${hw} L0,${PW} Z`);
+  const N = Math.ceil(g.arc / 2), dA = (g.a2 - g.a1) / N, c = 2 * g.R * Math.sin(dA / 2), e = hw * Math.tan(dA / 2) + 0.15;
+  for (let k = 0; k < N; k++) {
+    const a = g.a1 + k * dA;
+    strap += piece(P(a), a + dA / 2 + Math.PI / 2, g.tl + k * g.R * dA, c, `M${n2(-e)},${-hw} H${n2(c + e)} V${hw} H${n2(-e)} Z`);
+  }
+  const s2 = g.tl + g.arc;
+  strap += piece(T2, Math.atan2(Qr[1] - T2[1], Qr[0] - T2[0]), s2, g.tl,
+    `M-0.6,${-hw} L${n2(g.tl - TP)},${-hw} L${n2(g.tl)},${-PW} L${n2(g.tl)},${PW} L${n2(g.tl - TP)},${hw} L-0.6,${hw} Z`);
+  const cardMid = (cardTop + TH / 2) / MH;
+  return `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#0b0b0b}</style></head><body>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${MW} ${MH}" width="${pxW}" height="${n2(pxW * MH / MW)}" style="display:block">
+  <defs>
+    <g id="fullart">${lanyardInner(lanyardHalf())}</g>
+    <radialGradient id="bgr" cx="0.5" cy="0.42" r="0.8"><stop offset="0" stop-color="#262626"/><stop offset="0.5" stop-color="#141414"/><stop offset="1" stop-color="#050505"/></radialGradient>
+    <radialGradient id="redbloom" cx="0.5" cy="${n2(cardMid)}" r="0.42"><stop offset="0" stop-color="#ED1C24" stop-opacity="0.14"/><stop offset="1" stop-color="#ED1C24" stop-opacity="0"/></radialGradient>
+    <radialGradient id="loopglow" cx="0.5" cy="${n2((topY + g.R) / MH)}" r="0.3"><stop offset="0" stop-color="#ED1C24" stop-opacity="0.06"/><stop offset="1" stop-color="#ED1C24" stop-opacity="0"/></radialGradient>
+    <filter id="surface" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.6" numOctaves="2" seed="4"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.5 0 0 0 -0.22"/></filter>
+    <filter id="loopshadow" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.8"/><feOffset dx="1.2" dy="3.5"/><feComponentTransfer><feFuncA type="linear" slope="0.65"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    ${MOCK_DEFS}
+  </defs>
+  <rect width="${MW}" height="${MH}" fill="url(#bgr)"/>
+  <rect width="${MW}" height="${MH}" fill="url(#loopglow)"/>
+  <rect width="${MW}" height="${MH}" fill="url(#redbloom)"/>
+  <rect width="${MW}" height="${MH}" filter="url(#surface)" opacity="0.18"/>
+  ${specks(MW, MH, 57, 420)}
+  <g filter="url(#loopshadow)">${strap}</g>
+  ${badge({ png, cx, rot, id: 'loop', cardTop, crimpY })}
   </svg></body></html>`;
 }
 
@@ -431,6 +499,10 @@ try {
   await m2.evaluate(() => document.fonts.ready);
   await m2.screenshot({ path: path.join(OUT, 'WAR-FC-Lanyard-Mockup.png') });
   await m2.close();
+  const m3 = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 2 });
+  await m3.setContent(loopScene({ MW: 340, MH: 340 * 16 / 9, pxW: 1080, png: previews.dark_front, rot: -1.2, topY: 34 }));
+  await m3.screenshot({ path: path.join(OUT, 'WAR-FC-All-Access-Pass-Option-2-Mockup-9x16.png') });
+  await m3.close();
   console.log('pass + lanyard done');
 } finally {
   await browser.close();
