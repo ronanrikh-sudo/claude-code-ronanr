@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { chromium } from './pw.mjs';
-import { warLogo, yacLogo, axWordmark, cagecraftLogo, emblemLogo, WAR_RED, WHITE } from './brand.mjs';
+import { warLogo, yacLogo, axWordmark, axStacked, cagecraftLogo, emblemLogo, WAR_RED, WHITE } from './brand.mjs';
 import { CONCEPTS, PRODUCTS, PX_PER_CM, sashStrip } from './shorts.mjs';
 import { REF } from './techpack-ref.mjs';
 
@@ -30,6 +30,8 @@ const LOGO_SET = [
   ['Your-Automotive-Centre_Black', yacLogo(NEAR_BLACK)],
   ['AX-Carpentry-Wordmark_White', axWordmark(WHITE)],
   ['AX-Carpentry-Wordmark_Black', axWordmark(NEAR_BLACK)],
+  ['AX-Carpentry-Stacked-Bold_White', axStacked(WHITE, { bold: 2.2 })],
+  ['AX-Carpentry-Stacked-Bold_Black', axStacked(NEAR_BLACK, { bold: 2.2 })],
   ['CAGECRAFT-Emblem_White', emblemLogo(WHITE)],
   ['CAGECRAFT-Wordmark_White', cagecraftLogo(WHITE)],
 ];
@@ -82,7 +84,7 @@ for f in sorted(os.listdir(src)):
         Image.open(os.path.join(src, f)).convert('RGB').save(os.path.join(out, f[:-4] + '.jpg'), quality=90)
 `, path.join(PROD, 'mockups'), path.join(D, '03_Mockups')]);
 fs.writeFileSync(path.join(D, 'README.txt'), `WAR FC OFFICIAL FIGHT SHORTS - PRODUCTION FILES
-Order ref ${REF} (Rev C) - prepared by CAGECRAFT Fightwear
+Order ref ${REF} (Rev D) - prepared by CAGECRAFT Fightwear
 68 pairs: 4 styles x 17 (S 3, M 8, L 4, XL 2 each). Full specification in the tech pack.
 
 STYLES

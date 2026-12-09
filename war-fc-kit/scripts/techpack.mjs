@@ -20,7 +20,7 @@ const CROPS = JSON.parse(fs.readFileSync(path.join(PROD, 'crops.json'), 'utf8'))
 
 // ------------------------------------------------------------------ order
 const DATE = '9 December 2026';
-const REV = 'C';
+const REV = 'D';
 const SIZES = ['S', 'M', 'L', 'XL'];
 // per style, both events: 28 fighters per event over 2 colours x 2 cuts = 7 per style per event
 // (fight card weights: 56/61 kg S, 66/70 kg M, 74-77 kg L, 93 kg XL) + a buffer of one S, M, L
@@ -92,7 +92,7 @@ function rowsFor(cut) {
     return `${off < 1 ? 'centred on the side' : `${off.toFixed(1)} cm behind the side seam`}, top ${cm(q.y - ref.y, cut)} cm below the waistband; vertical, reads upward`;
   };
   const crest = find(cut, 'front', 'crest'), word = find(cut, 'back', 'warWide');
-  const af = find(cut, 'front', 'axWord'), yb = find(cut, 'back', 'yac'), ys = find(cut, 'side-wordmark', 'yac'), ax = find(cut, 'side-sash', 'axWord');
+  const af = find(cut, 'front', 'axStack'), yb = find(cut, 'back', 'yac'), ys = find(cut, 'side-wordmark', 'yac'), ax = find(cut, 'side-sash', 'axWord');
   const sf = find(cut, 'front', 'sash'), sb = find(cut, 'back', 'sash');
   const wbF = find(cut, 'front', fsCut ? 'ccPanel' : 'ccEmblem'), wbB = find(cut, 'back', 'ccWord');
   const sash = { 'fight-short': { w: 112, ang: 58 }, compression: { w: 90, ang: 72 } }[cut];

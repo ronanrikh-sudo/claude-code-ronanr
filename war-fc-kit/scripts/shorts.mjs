@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { W, H, f, frame, baseDefs, shadingPass, stitch, flatlock, fold, crease, glow, symOutline, mirrorD, both } from './kit.mjs';
-import { warLogo, axLogo, axWordmark, axEmblem, yacLogo, cagecraftLogo, emblemLogo, place, heightAt, CROWN_D, CROWN_BOX, WAR_RED, WHITE } from './brand.mjs';
+import { warLogo, axLogo, axWordmark, axEmblem, axStacked, yacLogo, cagecraftLogo, emblemLogo, place, heightAt, CROWN_D, CROWN_BOX, WAR_RED, WHITE } from './brand.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SAIRA = fs.readFileSync(path.join(here, '../assets/fonts/saira-italic-latin.woff2')).toString('base64');
@@ -180,19 +180,19 @@ const MARKS = {
   },
 };
 // supplier cuts (Dec 2026 production): the lower wearer's-right leg carries a sponsor under the claw streaks
-// (client sketch; the streaks move up to make room). Front: AX Carpentry wordmark (presenting partner, the
+// (client sketch; the streaks move up to make room). Centred on the leg. Front: AX Carpentry stacked lockup, weighted (presenting partner, the
 // WAR owner's call); back: Your Automotive Centre, which keeps the right side too
 const MARKS_SUP = {
   'fight-short': {
-    'front-D': [['crest', 1000, 1000, 800], ['axWord', 728, 1584, 340]],
-    back: [['warWide', 1000, 905, 560], ['yac', 1288, 1578, 250]],
+    'front-D': [['crest', 1000, 1000, 800], ['axStack', 708, 1542, 260]],
+    back: [['warWide', 1000, 905, 560], ['yac', 1292, 1578, 250]],
   },
   compression: {
-    'front-D': [['crest', 1000, 990, 560], ['axWord', 778, 1628, 290]],
-    back: [['warWide', 1000, 885, 420], ['yac', 1226, 1626, 210]],
+    'front-D': [['crest', 1000, 990, 560], ['axStack', 763, 1608, 230]],
+    back: [['warWide', 1000, 885, 420], ['yac', 1237, 1626, 210]],
   },
 };
-export const STREAK_UP = { 'fight-short': 96, compression: 78 }; // supplier cuts: claw streaks raised (px)
+export const STREAK_UP = { 'fight-short': 150, compression: 130 }; // supplier cuts: claw streaks raised (px)
 const marksFor = (cut, view) => (BUILD.supplier && MARKS_SUP[cut][view]) || MARKS[cut][view];
 // white claw-streak origins on the front per option (null = none)
 const FRONT_STREAKS = {
@@ -212,6 +212,7 @@ function logoOf(c, k) {
     case 'crown': return warLogo(c.logo, ['Crown']);
     case 'axWord': return axWordmark(c.ax);
     case 'axEmblem': return axEmblem(c.ax);
+    case 'axStack': return axStacked(c.ax, { bold: 2.2 });
     case 'yac': return yacLogo(c.ax);
     default: return axLogo(c.ax);
   }

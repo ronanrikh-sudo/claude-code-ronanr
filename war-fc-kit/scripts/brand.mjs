@@ -106,6 +106,18 @@ export function axWordmark(fill = WHITE, { k = 3.3, gap = 24 } = {}) {
     <g transform="translate(${f2(tx)} ${f2(ty)}) scale(${k})">${AX_PATHS.slice(2).map((d) => `<path d="${d}" fill="${fill}"/>`).join('')}</g>`;
   return { svg, box: [mono[0], mono[1], x0 + (letters[2] - letters[0]) * k, mono[3]] };
 }
+// AX Carpentry stacked lockup (symmetrical): AX monogram (optionally under the house roofline) centred over
+// CARPENTRY set wider than the monogram. bold adds weight as a same-colour stroke (logo units), for small prints.
+export function axStacked(fill = WHITE, { bold = 0, roof = false, letterW = 1.5, gap = 13 } = {}) {
+  const mono = roof ? [4.4, 2.9, 137, 110.2] : [16.9, 27.8, 137, 110.2], letters = [30.4, 115.6, 146.9, 124.5];
+  const cx = (mono[0] + mono[2]) / 2, lw = (mono[2] - mono[0]) * letterW, k = lw / (letters[2] - letters[0]);
+  const ly = mono[3] + gap, tx = cx - lw / 2 - letters[0] * k, ty = ly - letters[1] * k;
+  const st = (w) => (bold ? ` stroke="${fill}" stroke-width="${f2(w)}" stroke-linejoin="round"` : '');
+  const svg = `${AX_PATHS.slice(0, roof ? 2 : 1).map((d) => `<path d="${d}" fill="${fill}"${st(bold)}/>`).join('')}
+    <g transform="translate(${f2(tx)} ${f2(ty)}) scale(${k.toFixed(4)})">${AX_PATHS.slice(2).map((d) => `<path d="${d}" fill="${fill}"${st(bold / k)}/>`).join('')}</g>`;
+  const p = bold / 2;
+  return { svg, box: [cx - lw / 2 - p, mono[1] - p, cx + lw / 2 + p, ly + (letters[3] - letters[1]) * k + p] };
+}
 // AX emblem only: house roofline + AX monogram (no lettering)
 export function axEmblem(fill = WHITE) {
   return { svg: AX_PATHS.slice(0, 2).map((d) => `<path d="${d}" fill="${fill}"/>`).join(''), box: [4.4, 2.9, 137, 110.2] };
