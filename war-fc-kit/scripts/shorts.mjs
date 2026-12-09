@@ -11,12 +11,55 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { W, H, f, frame, shadingPass, stitch, flatlock, fold, crease, glow, symOutline, mirrorD, both } from './kit.mjs';
+import { W, H, f, frame, baseDefs, shadingPass, stitch, flatlock, fold, crease, glow, symOutline, mirrorD, both } from './kit.mjs';
 import { warLogo, axLogo, axWordmark, axEmblem, yacLogo, cagecraftLogo, emblemLogo, place, heightAt, CROWN_D, CROWN_BOX, WAR_RED, WHITE } from './brand.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SAIRA = fs.readFileSync(path.join(here, '../assets/fonts/saira-italic-latin.woff2')).toString('base64');
 const FONT_CSS = `<style>@font-face{font-family:'Saira WAR';font-style:italic;font-weight:100 900;src:url(data:font/woff2;base64,${SAIRA}) format('woff2');}</style>`;
+
+// ---------------------------------------------------------------------------- production build
+// BUILD.supplier = true puts the approved design on the supplier's templates (Dec 2026 order):
+//  - Fight Short: NON VELCRO CURVED SHORTER CUT, 4.5" inseam. The pitch used the 7.5" curved cut, so
+//    everything below the crotch is scaled to 60 % (same rise, waistband, crest; shorter legs and split)
+//    and the lower-leg artwork (sash, streaks, side logos) moves up with it. No J-stitch faux fly.
+//  - Compression: FRONT BACK 2 SEAM SHORTER CUT, 7.4" inseam. The pitch drawing is about 8.6", so the
+//    legs below the crotch are scaled to 86 %. Curved front and back panel seams replace the
+//    centre-front and side flatlocks; the CAGECRAFT emblem is printed straight on the waistband.
+// BUILD.print = true renders print layers only (no shading, stitching or seam rendering), with bleed
+// past the outline and the outline / seams as a cyan guide layer.
+export const BUILD = { supplier: false, print: false };
+// drawing scale, size M: the pitch fight short's 7.5" inseam is 428 px; the compression's 8.6" is 540 px
+export const PX_PER_CM = { 'fight-short': 22.5, compression: 24.7 };
+export const BLEED = 45; // px, about 2 cm
+export const GUIDE = '#00AEEF';
+// supplier legs: below the crotch line, y is scaled toward it (rise and waistband unchanged)
+export const LEGS = { 'fight-short': { crotch: 1432, k: 4.5 / 7.5 }, compression: { crotch: 1290, k: 7.4 / 8.6 } };
+const legY = (cut, y) => { const g = LEGS[cut]; return BUILD.supplier && y > g.crotch ? g.crotch + (y - g.crotch) * g.k : y; };
+const legD = (cut, d) => (BUILD.supplier ? d.replace(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g, (m, x, y) => `${x},${f(legY(cut, +y))}`) : d);
+const legHalf = (cut, half) => ({ start: half.start, segs: half.segs.map(([c, ...n]) => [c, ...n.map((v, i) => (i % 2 ? Math.round(legY(cut, v) * 10) / 10 : v))]) });
+// data-part tags let the tech pack measure each print placement from the rendered artwork
+const tag = (part, svg) => `<g data-part="${part}">${svg}</g>`;
+const fy = (y) => legY('fight-short', y), fyD = (d) => legD('fight-short', d);
+// supplier 2-seam compression: curved panel seams from the waistband into the crotch (front narrower)
+const CP2 = {
+  front: 'M826,816 C823,960 826,1080 846,1150 C872,1236 940,1282 1000,1292',
+  back: 'M764,816 C758,960 768,1090 806,1160 C850,1240 930,1284 1000,1292',
+};
+// print-file frame: art masked to the outline + bleed, waistband on top with its own bleed, cyan guides
+function printFrame(body, wbArt, sil, wbBleed, guides, extraDefs = '') {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <defs>${baseDefs()}${extraDefs}
+    <mask id="bleed" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><path d="${sil}" fill="#fff" stroke="#fff" stroke-width="${BLEED * 2}" stroke-linejoin="round"/></mask>
+    <clipPath id="wbb"><path d="${wbBleed}"/></clipPath></defs>
+  <rect width="${W}" height="${H}" fill="#fff"/>
+  <g mask="url(#bleed)">${body}</g>
+  ${wbArt ? `<g clip-path="url(#wbb)"><path d="${wbBleed}" fill="#0f0f0f"/>${wbArt}</g>` : ''}
+  <g fill="none" stroke="${GUIDE}" stroke-width="3" id="guides">${guides}</g>
+  </svg>`;
+}
+// waistband print area with bleed above and to the sides, ending on the waistband seam
+const wbBleedPath = (xl, xr, top, side, bottomQ) => `M${xl - BLEED},${top - BLEED} L${xr + BLEED},${top - BLEED} L${xr + BLEED},${side} L${xr},${side} ${bottomQ} L${xl - BLEED},${side} Z`;
 
 export const CONCEPTS = {
   black: {
@@ -58,6 +101,7 @@ function crownBand(x0, x1, yc, h = 30) {
 // flat waistband panel (inside the band, like the Rival shorts) carrying the CAGECRAFT emblem
 function flatPanel(x0, x1, y0, y1, emblemW) {
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  if (BUILD.print) return `<rect x="${x0}" y="${y0 - 20}" width="${x1 - x0}" height="${y1 - y0 + 40}" fill="#141414"/>${place(emblemLogo(WHITE), cx, cy, emblemW)}`;
   return `<rect x="${x0}" y="${y0 - 20}" width="${x1 - x0}" height="${y1 - y0 + 40}" fill="#141414"/>
     <path d="M${x0},${y0 - 20} L${x0},${y1 + 20} M${x1},${y0 - 20} L${x1},${y1 + 20}" stroke="#050505" stroke-width="4"/>
     <path d="M${x0},${y0} L${x0},${y1}" stroke="#000" stroke-width="14" opacity="0.5" filter="url(#b6)" transform="translate(-6 0)"/>
@@ -158,7 +202,7 @@ function logoOf(c, k) {
   }
 }
 function marks(c, cut, view) {
-  return MARKS[cut][view].map(([k, x, y, w, rot = 0]) => place(logoOf(c, k), x, y, w, rot)).join('');
+  return MARKS[cut][view].map(([k, x, y, w, rot = 0]) => tag(k, place(logoOf(c, k), x, y, w, rot))).join('');
 }
 function avoidBoxes(c, cut, view, m = 34) {
   return MARKS[cut][view].map(([k, x, y, w, rot = 0]) => {
@@ -187,7 +231,8 @@ function art(c, cut, view) {
   const X = (x) => (mir ? W - x : x);
   const A = (a) => (mir ? 180 - a : a);
   const hipR = (!mir && FRONT_HIP[cut][view.split('-')[1]]) || ART[cut].hipR;
-  const sideL = mir ? ART[cut].sideL : FRONT_STREAKS[cut][view.split('-')[1]];
+  const sl0 = mir ? ART[cut].sideL : FRONT_STREAKS[cut][view.split('-')[1]];
+  const sideL = sl0 ? [sl0[0], legY(cut, sl0[1])] : sl0;
   const boxes = avoidBoxes(c, cut, view);
   // brushed accent at the outer hip (red on black / black on red), kept clear of the logos
   let accent = '';
@@ -211,19 +256,33 @@ const SASH = {
   'fight-short': { x0: 1080, y0: 1960, ang: -58, w: 112, mid: 525, font: 0.42, spear: 110 },
   compression: { x0: 1090, y0: 1850, ang: -72, w: 90, mid: 345, font: 0.42, spear: 96 },
 };
+export const SASH_UP = { 'fight-short': 150, compression: 70 }; // supplier cuts: sash raised (px) with the higher hem
 function sash(c, cut, view) {
-  const s = SASH[cut];
+  const s = BUILD.supplier ? { ...SASH[cut], y0: SASH[cut].y0 - SASH_UP[cut] } : SASH[cut];
   const mir = view === 'back';
   const len = 1100, w = s.w, fs_ = w * s.font, textW = fs_ * 11.4; // measured in Chromium: Saira 900 italic, 0.12em tracking
   const sp = (x, dir) => `<path d="M${f(x)},0 L${f(x + dir * s.spear * 0.12)},${f(-w * 0.07)} L${f(x + dir * s.spear)},0 L${f(x + dir * s.spear * 0.12)},${f(w * 0.07)} Z" fill="${c.spear}"/>`;
   const inner = `<text x="${s.mid}" y="${f(fs_ * 0.36)}" text-anchor="middle" font-family="'Saira WAR'" font-style="italic" font-weight="900" font-size="${f(fs_)}" letter-spacing="${f(fs_ * 0.12)}" fill="${WHITE}">PROVE YOU BELONG</text>
       ${sp(s.mid - textW / 2 - 18, -1)}${sp(s.mid + textW / 2 + 18, 1)}`;
-  return `<g transform="translate(${mir ? W - s.x0 : s.x0} ${s.y0}) rotate(${mir ? -180 - s.ang : s.ang})">
+  return `<g data-part="sash" transform="translate(${mir ? W - s.x0 : s.x0} ${s.y0}) rotate(${mir ? -180 - s.ang : s.ang})">
       <rect x="0" y="${-w / 2}" width="${len}" height="${w}" fill="${c.sash}"/>
       <rect x="0" y="${-w / 2 - 13}" width="${len}" height="6" fill="${c.keyline}"/>
       <rect x="0" y="${w / 2 + 7}" width="${len}" height="6" fill="${c.keyline}"/>
       <g transform="${mir ? `translate(${s.mid} 0) rotate(180) translate(${-s.mid} 0)` : ''}">${inner}</g>
     </g>`;
+}
+
+// the sash as a straight strip (logo export): same band, keylines, lettering and spears, unrotated
+export function sashStrip(c, cut, len = 1100) {
+  const s = SASH[cut], w = s.w, fs_ = w * s.font, textW = fs_ * 11.4, top = w / 2 + 13;
+  const mid = len / 2;
+  const sp = (x, dir) => `<path d="M${f(x)},0 L${f(x + dir * s.spear * 0.12)},${f(-w * 0.07)} L${f(x + dir * s.spear)},0 L${f(x + dir * s.spear * 0.12)},${f(w * 0.07)} Z" fill="${c.spear}"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${len}" height="${top * 2}" viewBox="0 ${-top} ${len} ${top * 2}">${FONT_CSS}
+    <rect x="0" y="${-w / 2}" width="${len}" height="${w}" fill="${c.sash}"/>
+    <rect x="0" y="${-w / 2 - 13}" width="${len}" height="6" fill="${c.keyline}"/>
+    <rect x="0" y="${w / 2 + 7}" width="${len}" height="6" fill="${c.keyline}"/>
+    <text x="${mid}" y="${f(fs_ * 0.36)}" text-anchor="middle" font-family="'Saira WAR'" font-style="italic" font-weight="900" font-size="${f(fs_)}" letter-spacing="${f(fs_ * 0.12)}" fill="${WHITE}">PROVE YOU BELONG</text>
+    ${sp(mid - textW / 2 - 18, -1)}${sp(mid + textW / 2 + 18, 1)}</svg>`;
 }
 
 // WAR band on the front's left leg: the PROVE YOU BELONG sash mirrored (together a V), a little wider,
@@ -279,7 +338,7 @@ export function fightShort(c, view = 'front') {
   if (view.startsWith('side')) return sideView(c, 'fight-short', view);
   if (view === 'front') view = `front-${REC}`;
   const back = view === 'back';
-  const sil = FS_SIL;
+  const sil = symOutline(legHalf('fight-short', FS_HALF));
 
   const gathers = Array.from({ length: 26 }, (_, i) => {
     const x = 540 + i * 36 + ((i * 37) % 11);
@@ -292,18 +351,29 @@ export function fightShort(c, view = 'front') {
     glow(1000, 980, 380, 120, 0.035, 70),
     fold('M1000,820 L1000,1420', { color: '#000', op: 0.22, w: 50, blur: 26 }),
     both(crease, 'M996,1440 C950,1350 900,1270 868,1180', { w: 20, dx: -8, dy: 0, dark: 0.5 }),
-    both(crease, 'M770,1380 C786,1500 792,1650 784,1800', { w: 16, dx: 8, dy: 0, dark: 0.4 }),
-    both(crease, 'M560,1150 C592,1350 584,1560 552,1720', { w: 12, dx: 9, dy: 0, dark: 0.3, light: 0.06 }),
+    both(crease, fyD('M770,1380 C786,1500 792,1650 784,1800'), { w: 16, dx: 8, dy: 0, dark: 0.4 }),
+    both(crease, fyD('M560,1150 C592,1350 584,1560 552,1720'), { w: 12, dx: 9, dy: 0, dark: 0.3, light: 0.06 }),
     both(crease, 'M640,890 C760,915 880,912 960,885', { w: 16, dark: 0.3, light: 0.05, blur: 10 }),
   ].join('');
 
-  const split = 'M432,1604 L394,1818 L472,1832 Z';
-  const frontEdge = 'M432,1604 L472,1832';
-  const hemStitch = 'M478,1808 Q708,1822 936,1836';
+  const split = fyD('M432,1604 L394,1818 L472,1832 Z');
+  const frontEdge = fyD('M432,1604 L472,1832');
+  const hemStitch = fyD('M478,1808 Q708,1822 936,1836');
+  const tabY = fy(1592);
 
   const band = back
-    ? `${crownBand(536, 820, 716, 34)}${crownBand(1180, 1464, 716, 34)}${place(cagecraftLogo(WHITE), 1000, 716, 320)}`
-    : `${crownBand(536, 846, 716, 34)}${crownBand(1154, 1464, 716, 34)}${flatPanel(862, 1138, 632, 800, 172)}`;
+    ? `${tag('crownBand', crownBand(536, 820, 716, 34))}${tag('crownBand', crownBand(1180, 1464, 716, 34))}${tag('ccWord', place(cagecraftLogo(WHITE), 1000, 716, 320))}`
+    : `${tag('crownBand', crownBand(536, 846, 716, 34))}${tag('crownBand', crownBand(1154, 1464, 716, 34))}${tag('ccPanel', flatPanel(862, 1138, 632, 800, 172))}`;
+
+  if (BUILD.print) {
+    const wbSeam = 'M522,794 Q760,804 1000,804 Q1240,804 1478,794';
+    const guides = `<path d="${sil}"/><path d="${wbSeam}"/>
+      <path d="M1000,804 L1000,${LEGS['fight-short'].crotch}" stroke-dasharray="14 10"/>
+      <path d="${split}" stroke-dasharray="14 10"/><path d="${mirrorD(split)}" stroke-dasharray="14 10"/>
+      ${back ? '' : '<rect x="862" y="632" width="276" height="168" stroke-dasharray="6 6"/>'}`;
+    return printFrame(`${art(c, 'fight-short', view)}${sash(c, 'fight-short', view)}${marks(c, 'fight-short', view)}`,
+      band, sil, wbBleedPath(522, 1478, 632, 794, 'Q1240,804 1000,804 Q760,804 522,794'), guides, FONT_CSS);
+  }
 
   const inner = `
   <g clip-path="url(#sil)">
@@ -326,8 +396,8 @@ export function fightShort(c, view = 'front') {
     <path d="${frontEdge}" stroke="#000" stroke-width="14" opacity="${c.light ? 0.18 : 0.5}" filter="url(#b6)" transform="translate(4 0)"/>
     <path d="${frontEdge}" stroke="${c.light ? '#8c8c8a' : '#000'}" stroke-width="3"/><path d="${mirrorD(frontEdge)}" stroke="${c.light ? '#8c8c8a' : '#000'}" stroke-width="3"/>
     <path d="${mirrorD(frontEdge)}" stroke="#000" stroke-width="14" opacity="${c.light ? 0.18 : 0.5}" filter="url(#b6)" transform="translate(-4 0)"/>
-    <rect x="420" y="1592" width="26" height="10" rx="3" fill="#2e2e2e" transform="rotate(10 433 1597)"/>
-    <rect x="1554" y="1592" width="26" height="10" rx="3" fill="#2e2e2e" transform="rotate(-10 1567 1597)"/>
+    <rect x="420" y="${f(tabY)}" width="26" height="10" rx="3" fill="#2e2e2e" transform="rotate(10 433 ${f(tabY + 5)})"/>
+    <rect x="1554" y="${f(tabY)}" width="26" height="10" rx="3" fill="#2e2e2e" transform="rotate(-10 1567 ${f(tabY + 5)})"/>
     ${both(stitch, hemStitch, { color: c.stitch })}
   </g>`;
   return frame(inner, sil, `${FONT_CSS}<clipPath id="wb"><path d="${FS_WB}"/></clipPath>`);
@@ -353,24 +423,39 @@ export function compression(c, view = 'front') {
   if (view.startsWith('side')) return sideView(c, 'compression', view);
   if (view === 'front') view = `front-${REC}`;
   const back = view === 'back';
-  const sil = CP_SIL;
+  const sil = symOutline(legHalf('compression', CP_HALF));
+  const cy = (d) => legD('compression', d);
 
   const folds = [
     glow(780, 1200, 120, 330, 0.09, 70, 4), glow(1220, 1200, 120, 330, 0.09, 70, -4),
     glow(700, 1000, 60, 200, 0.07, 40, 10), glow(1300, 1000, 60, 200, 0.07, 40, -10),
     fold('M1000,830 L1000,1280', { color: '#000', op: 0.25, w: 50, blur: 26 }),
-    glow(770, 1560, 110, 220, 0.07, 70, 2), glow(1230, 1560, 110, 220, 0.07, 70, -2),
+    glow(770, legY('compression', 1560), 110, 220, 0.07, 70, 2), glow(1230, legY('compression', 1560), 110, 220, 0.07, 70, -2),
     both(crease, 'M992,1300 C950,1220 900,1160 860,1090', { w: 16, dx: -6, dy: 0, dark: 0.45 }),
     both(crease, 'M640,880 C740,900 860,900 950,880', { w: 12, dark: 0.3, light: 0.05, blur: 10 }),
-    both(crease, 'M600,1660 C700,1680 800,1688 900,1700', { w: 12, dark: 0.3, light: 0.06, blur: 10 }),
-    both(crease, 'M640,1380 C720,1392 800,1394 900,1404', { w: 10, dark: 0.25, light: 0.05, blur: 10 }),
+    both(crease, cy('M600,1660 C700,1680 800,1688 900,1700'), { w: 12, dark: 0.3, light: 0.06, blur: 10 }),
+    both(crease, cy('M640,1380 C720,1392 800,1394 900,1404'), { w: 10, dark: 0.25, light: 0.05, blur: 10 }),
   ].join('');
-  const hemBand = 'M572,1764 Q760,1780 950,1794';
-
+  const hemBand = cy('M572,1764 Q760,1780 950,1794');
+  // supplier 2-seam cut: no separate waistband panel, the emblem is printed on the band
+  const frontWb = BUILD.supplier ? tag('ccEmblem', place(emblemLogo(WHITE), 1000, 754, 122)) : flatPanel(892, 1108, 698, 810, 122);
   const band = back
-    ? `${crownBand(622, 858, 754, 28)}${crownBand(1142, 1378, 754, 28)}${place(cagecraftLogo(WHITE), 1000, 754, 262)}`
-    : `${crownBand(622, 878, 754, 28)}${crownBand(1122, 1378, 754, 28)}${flatPanel(892, 1108, 698, 810, 122)}`;
+    ? `${tag('crownBand', crownBand(622, 858, 754, 28))}${tag('crownBand', crownBand(1142, 1378, 754, 28))}${tag('ccWord', place(cagecraftLogo(WHITE), 1000, 754, 262))}`
+    : `${tag('crownBand', crownBand(622, 878, 754, 28))}${tag('crownBand', crownBand(1122, 1378, 754, 28))}${frontWb}`;
+  const panelSeam = back ? CP2.back : CP2.front;
 
+  if (BUILD.print) {
+    const wbSeam = 'M613,806 Q800,814 1000,814 Q1200,814 1387,806';
+    const guides = `<path d="${sil}"/><path d="${wbSeam}"/>
+      <path d="${panelSeam}" stroke-dasharray="14 10"/><path d="${mirrorD(panelSeam)}" stroke-dasharray="14 10"/>
+      <path d="${hemBand}" stroke-dasharray="14 10"/><path d="${mirrorD(hemBand)}" stroke-dasharray="14 10"/>`;
+    return printFrame(`${art(c, 'compression', view)}${sash(c, 'compression', view)}${marks(c, 'compression', view)}`,
+      band, sil, wbBleedPath(613, 1387, 694, 806, 'Q1200,814 1000,814 Q800,814 613,806'), guides, FONT_CSS);
+  }
+
+  const seams = BUILD.supplier
+    ? `${flatlock(panelSeam, 6, c.light)}${flatlock(mirrorD(panelSeam), 6, c.light)}`
+    : `${flatlock('M1000,822 L1000,1290', 6, c.light)}${flatlock(CP_SIDE, 6, c.light)}${flatlock(mirrorD(CP_SIDE), 6, c.light)}`;
   const inner = `
   <g clip-path="url(#sil)">
     ${art(c, 'compression', view)}${sash(c, 'compression', view)}
@@ -386,8 +471,7 @@ export function compression(c, view = 'front') {
     <path d="M613,810 Q800,818 1000,818 Q1200,818 1387,810" fill="none" stroke="#060606" stroke-width="4"/>
     ${stitch('M615,714 Q800,722 1000,720 Q1200,722 1385,714', { color: '#3a3a3a' })}
     ${stitch('M615,798 Q800,806 1000,806 Q1200,806 1385,798', { color: '#3a3a3a' })}
-    ${flatlock('M1000,822 L1000,1290', 6, c.light)}
-    ${flatlock(CP_SIDE, 6, c.light)}${flatlock(mirrorD(CP_SIDE), 6, c.light)}
+    ${seams}
     ${flatlock(hemBand, 5, c.light)}${flatlock(mirrorD(hemBand), 5, c.light)}
   </g>`;
   return frame(inner, sil, `${FONT_CSS}<clipPath id="wb"><path d="${CP_WB}"/></clipPath>`);
@@ -450,9 +534,14 @@ const SIDE = {
   },
 };
 
+// supplier cuts: side logos shortened and centred higher so they clear the higher split / hem
+const SIDE_SUP = {
+  'fight-short': { word: [1105, 1190, 640], yac: [1135, 1190, 560] },
+  compression: { word: [1012, 1250, 640], yac: [1020, 1250, 540] },
+};
 function sideView(c, cut, view) {
-  const g = SIDE[cut], mir = view === 'side-wordmark';
-  const X = (x) => (mir ? W - x : x), A = (a) => (mir ? 180 - a : a), M = (d) => (mir ? mirrorD(d) : d), s = mir ? -1 : 1;
+  const g = BUILD.supplier ? { ...SIDE[cut], ...SIDE_SUP[cut] } : SIDE[cut], mir = view === 'side-wordmark';
+  const X = (x) => (mir ? W - x : x), A = (a) => (mir ? 180 - a : a), M = (d) => legD(cut, mir ? mirrorD(d) : d), s = mir ? -1 : 1;
   const sil = M(g.sil);
   const r = rng(mir ? 913 : 517);
   // tonal streak ground (same language as the front and back)
@@ -476,11 +565,11 @@ function sideView(c, cut, view) {
     // wearer's right: white streaks continue from the back; AX wordmark runs the full side
     for (let i = 0; i < g.streaks.n; i++) {
       const L = g.streaks.len[0] + r() * (g.streaks.len[1] - g.streaks.len[0]);
-      prints += slim(X(g.streaks.x + r() * 10), g.streaks.y + i * 30 + r() * 10, A(210 + (r() - 0.5) * 4), L, 3 + r() * 4, c.accent2, 0.55 + r() * 0.3);
+      prints += slim(X(g.streaks.x + r() * 10), legY(cut, g.streaks.y) + i * 30 + r() * 10, A(210 + (r() - 0.5) * 4), L, 3 + r() * 4, c.accent2, 0.55 + r() * 0.3);
     }
     if (SIDE_SPONSOR) {
       const [yx, yy, yw] = g.yac;
-      prints += place(yacLogo(c.ax), X(yx), yy, yw, -90);
+      prints += tag('yac', place(yacLogo(c.ax), X(yx), yy, yw, -90));
     } else {
       const [wx, wy, ww] = g.word;
       prints += place(axWordmark(c.ax), X(wx), wy, ww, -90);
@@ -491,9 +580,9 @@ function sideView(c, cut, view) {
       const L = g.swipe.len[0] + r() * (g.swipe.len[1] - g.swipe.len[0]);
       prints += brush(g.swipe.x + r() * 60, g.swipe.y + i * 22 + r() * 16, -30 + (r() - 0.5) * 6, L, 18 + r() * 26, c.accent, 6000 + i, 0.95);
     }
-    prints += pieces(c.sash, c.keyline);
+    prints += tag('sashSide', pieces(c.sash, c.keyline));
     const [wx, wy, ww] = g.word;
-    prints += place(axWordmark(c.ax), wx, wy, ww, -90);
+    prints += tag('axWord', place(axWordmark(c.ax), wx, wy, ww, -90));
   }
   const [kx, ky, kw] = g.crown;
   const band = `<path d="${M(g.wb)}" fill="#0f0f0f"/>
@@ -505,8 +594,15 @@ function sideView(c, cut, view) {
     <ellipse cx="${X(ox)}" cy="${oy - ory * 0.35}" rx="${orx * 0.94}" ry="${ory * 0.55}" fill="#1c1c1c"/>
     <ellipse cx="${X(ox)}" cy="${oy}" rx="${orx}" ry="${ory}" fill="none" stroke="#2b2b2b" stroke-width="3"/>`;
 
+  if (BUILD.print) {
+    const guides = `<path d="${sil}"/><path d="${M(g.wbBottom)}"/>${cut === 'compression'
+      ? `<path d="${M(g.hemBand)}" stroke-dasharray="14 10"/>`
+      : `<path d="${M(g.seam)}" stroke-dasharray="14 10"/><path d="${M(g.split)}" stroke-dasharray="14 10"/>`}`;
+    const wbArt = `${g.rules.map((d) => `<path d="${M(d)}" fill="none" stroke="${WAR_RED}" stroke-width="4.5"/>`).join('')}${tag('sideCrown', place(warLogo({ red: WHITE, white: WHITE }, ['Crown']), X(kx), ky, kw))}`;
+    return printFrame(`<rect width="${W}" height="${H}" fill="${c.base}"/>${ground}${prints}`, wbArt, sil, M(g.wb), guides, FONT_CSS);
+  }
   const seams = cut === 'compression'
-    ? `${g.seams.map((d) => flatlock(M(d), 6, c.light)).join('')}${flatlock(M(g.hemBand), 5, c.light)}`
+    ? `${BUILD.supplier ? '' : g.seams.map((d) => flatlock(M(d), 6, c.light)).join('')}${flatlock(M(g.hemBand), 5, c.light)}`
     : `<path d="${M(g.seam)}" fill="none" stroke="#000" stroke-width="3.5" opacity="${c.seamOp}"/>
        ${stitch(M(g.seam), { color: c.stitch, op: 0.6 })}
        <path d="${M(g.split)}" fill="${c.splitFill}"/>

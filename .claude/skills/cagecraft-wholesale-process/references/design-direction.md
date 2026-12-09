@@ -12,6 +12,8 @@ Distilled from the Rival Gym job (approved by the client). Coordinates and numbe
 7. Rendering realism (how the mockups look photographic)
 8. Failure → fix log
 9. What the client changed on Rival
+10. Event / promotion fight shorts
+11. Production hand-off: tech pack + print files
 
 ---
 
@@ -166,3 +168,12 @@ Round 1 for WAR FC used a flat tonal monogram, side panels and a lace tie. The u
 - Pull sponsor logos from the client's emails before drawing anything; a logo nobody has supplied goes in as text (venue name), never a trace of a poster screenshot.
 - Credentials get handed out at more than one show, so keep them reusable: no event number, date or venue unless the client asks for a one-off. Offer a second, darker atmosphere next to the poster-matched one (same layout, only the background changes).
 - Lanyard to match: 25 × 900 mm, promotion logo as the hero just above the clip (that is the part seen on the chest), the client's own or closest sponsor next biggest, the others as small one-colour emblems. Rotate the two 450 mm halves 180° against each other so both sides read the same way whichever way the ends are crimped, keep ~15 mm clear at each end for the crimp, and use a sponsor's wordmark rather than a badge with small ring text.
+
+## 11. Production hand-off: tech pack + print files
+Learned on the WAR FC order (68 pairs, Dec 2026); scripts in `war-fc-kit/scripts/`.
+- **Size breakdown.** Same split for every style unless told otherwise. Event shorts: map the fight card weights to sizes (about 56–61 kg S, 66–70 M, 74–77 L, 90+ XL), one pair per fighter per colour (one corner each), split evenly over the cuts, then add the buffer. Say the assumptions (even split over cuts, no XL buffer, heavyweights may need 2XL, pending fights).
+- **Put the design on the supplier's cut.** Their templates are usually shorter than the pitch mockups: scale the legs below the crotch (`legY` in `shorts.mjs`, `k = new inseam / drawn inseam`) and refit what lives on the leg (sash raised, side logos shortened, streaks moved). Use their seams (the WAR compression cut has curved front/back panel seams, no side seams). Flag anything their template has that fights the design (a J-stitch faux fly through a centre crest: omit it).
+- **Print files** (`production.mjs`, `BUILD.supplier` + `BUILD.print`): print layers only, 1:1 at size M (px/cm from a known template measurement), masked to the outline + ~2 cm bleed, waistband with its own bleed, cropped to the garment. Per view: `_ART.pdf` (vector, no guides), `_GUIDE.pdf` (+ cyan outline/seams and a label, "do not print") and `_ART.png` (150 dpi). Check the PDFs with `pdftoppm`: `pdftocairo` ignores the bleed mask and shows art to the page edge.
+- **Tech pack** (`techpack.mjs`, A4 landscape): cover; order + size table with how the numbers add up; one page per style overview; construction per cut (template name and inseam, fabric TBC, full sublimation, waistband, seams, thread, changes to the template); a placement page per cut (four print previews with numbered pins + a table of size and position in cm from CF and the waistband seam, measured from `data-part` tags in the rendered artwork so they match the files); a page per style (mockups on one scale + colours); waistband detail; colour spec (HEX, RGB, straight CMYK for reference, the logo's own CMYK for the client red); logo list (flag traced logos: originals needed); production notes (digital proof on their pattern, strike-off per colourway, PP sample, ±0.5 cm placement, ±3 mm across seams, grading with the pattern, TBC items); file index.
+- **Zip** (`pack.mjs`): `00_Tech-Pack`, `01_Print-Artwork/<style>/`, `02_Logos` (each logo alone, vector PDF + SVG per colourway; text outlined through `pdftocairo -svg`), `03_Mockups` (JPG), `README.txt`. Style codes like `WFC-FS-BLK` (client, cut, colourway) on every file.
+- **Never** put prices, our costs or client contact details in the tech pack: it goes to the supplier.

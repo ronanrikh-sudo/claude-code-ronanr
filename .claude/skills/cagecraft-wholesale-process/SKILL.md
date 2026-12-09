@@ -61,6 +61,9 @@ Apply exactly what was asked, re-render everything (products, cut-outs, deck, ar
 ### 9. Backs and final deck
 Once fronts are approved, design backs in the surviving colourways only (co-branded lockups — see design direction), rebuild the deck around them (front + back per idea, side by side), drop rejected colourways from the deck while keeping their files, and export vector artwork for production (`scripts/artwork.mjs`).
 
+### 9b. Production hand-off: tech pack + print files
+When the order goes to the supplier: get the quantities and the supplier's template names from the user (they usually build on the supplier's standard templates, no custom sizing). Work out a size breakdown per style from the brief (for event shorts: fighters per event from the fight card weights, one pair per fighter per colour, plus any buffer), put the shorts on the supplier's cut (shorter legs, their seams), and deliver an A4 tech pack plus a zip of print files. Spec and conventions in `references/design-direction.md` § 11; WAR FC's `war-fc-kit/scripts/{production,techpack,pack}.mjs` is the working example.
+
 ### 10. Invoice or sponsorship
 When the client is happy, follow `references/invoicing.md`. Never invent prices, quantities, ABN or bank details — collect them from the user.
 
