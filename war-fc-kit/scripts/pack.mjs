@@ -82,7 +82,7 @@ for f in sorted(os.listdir(src)):
         Image.open(os.path.join(src, f)).convert('RGB').save(os.path.join(out, f[:-4] + '.jpg'), quality=90)
 `, path.join(PROD, 'mockups'), path.join(D, '03_Mockups')]);
 fs.writeFileSync(path.join(D, 'README.txt'), `WAR FC OFFICIAL FIGHT SHORTS - PRODUCTION FILES
-Order ref ${REF} (Rev A) - prepared by CAGECRAFT Fightwear
+Order ref ${REF} (Rev B) - prepared by CAGECRAFT Fightwear
 68 pairs: 4 styles x 17 (S 3, M 8, L 4, XL 2 each). Full specification in the tech pack.
 
 STYLES
@@ -92,7 +92,7 @@ STYLES
   WFC-CP-WHT  Compression short, White Corner  FRONT BACK 2 SEAM SHORTER CUT (7.4" inseam)
 
 FOLDERS
-  00_Tech-Pack      Tech pack PDF: order, sizes, construction, logo placements (cm), colours, approvals.
+  00_Tech-Pack      Tech pack PDF (4 pages): order and sizes, logo positions in cm per cut, colours, notes.
   01_Print-Artwork  One folder per style. Views: Front, Back, Side-Right (wearer's right), Side-Left (wearer's left).
                     <style>_<view>_ART.pdf    print-ready vector artwork, 1:1 at size M, bleed past the outline
                     <style>_<view>_GUIDE.pdf  same artwork + CYAN guide lines (template outline, seams) + label
@@ -107,8 +107,8 @@ IMPORTANT
   - Artwork is drawn at size M. Grade it with your pattern for S, L and XL and keep logos on
     their landmarks (CF, waistband seam, side seam). Positions in cm are in the tech pack.
   - Fight short: no J-stitch (it would cut through the WAR crest).
-  - Logos crossing seams (fight short crest at CF; compression crest at the front panel seams;
-    compression back sponsor logo at the right back panel seam) must line up within 3 mm.
+  - Logos crossing seams (fight short crest at CF; compression crest at the front panel seams)
+    must line up within 3 mm. No logo may fall into a seam allowance or the hem turn.
   - Please send a digital proof on your pattern pieces and a strike-off per colourway before bulk.
 `);
 const zipPath = path.join(PROD, `${TOP}.zip`);

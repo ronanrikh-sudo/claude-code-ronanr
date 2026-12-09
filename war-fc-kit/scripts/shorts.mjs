@@ -179,6 +179,20 @@ const MARKS = {
     back: [['warWide', 1000, 885, 420], BACK_SPONSOR ? ['yac', 1178, 1168, 244] : ['crown', 1172, 1180, 180]],
   },
 };
+// supplier cuts (Dec 2026 production): Your Automotive Centre moves off the back hip to the lower
+// wearer's-right leg, front and back, under the claw streaks (client sketch); the streaks move up to make room
+const MARKS_SUP = {
+  'fight-short': {
+    'front-D': [['crest', 1000, 1000, 800], ['yac', 712, 1578, 250]],
+    back: [['warWide', 1000, 905, 560], ['yac', 1288, 1578, 250]],
+  },
+  compression: {
+    'front-D': [['crest', 1000, 990, 560], ['yac', 774, 1626, 210]],
+    back: [['warWide', 1000, 885, 420], ['yac', 1226, 1626, 210]],
+  },
+};
+export const STREAK_UP = { 'fight-short': 96, compression: 78 }; // supplier cuts: claw streaks raised (px)
+const marksFor = (cut, view) => (BUILD.supplier && MARKS_SUP[cut][view]) || MARKS[cut][view];
 // white claw-streak origins on the front per option (null = none)
 const FRONT_STREAKS = {
   'fight-short': { A: [470, 1170], B: null, C: [460, 1660], D: [452, 1560] },
@@ -202,10 +216,10 @@ function logoOf(c, k) {
   }
 }
 function marks(c, cut, view) {
-  return MARKS[cut][view].map(([k, x, y, w, rot = 0]) => tag(k, place(logoOf(c, k), x, y, w, rot))).join('');
+  return marksFor(cut, view).map(([k, x, y, w, rot = 0]) => tag(k, place(logoOf(c, k), x, y, w, rot))).join('');
 }
 function avoidBoxes(c, cut, view, m = 34) {
-  return MARKS[cut][view].map(([k, x, y, w, rot = 0]) => {
+  return marksFor(cut, view).map(([k, x, y, w, rot = 0]) => {
     const h = heightAt(logoOf(c, k), w), a = (rot * Math.PI) / 180;
     const bw = Math.abs(w * Math.cos(a)) + Math.abs(h * Math.sin(a)), bh = Math.abs(w * Math.sin(a)) + Math.abs(h * Math.cos(a));
     return [x - bw / 2 - m, y - bh / 2 - m, x + bw / 2 + m, y + bh / 2 + m];
@@ -232,7 +246,7 @@ function art(c, cut, view) {
   const A = (a) => (mir ? 180 - a : a);
   const hipR = (!mir && FRONT_HIP[cut][view.split('-')[1]]) || ART[cut].hipR;
   const sl0 = mir ? ART[cut].sideL : FRONT_STREAKS[cut][view.split('-')[1]];
-  const sideL = sl0 ? [sl0[0], legY(cut, sl0[1])] : sl0;
+  const sideL = sl0 ? [sl0[0], legY(cut, sl0[1]) - (BUILD.supplier ? STREAK_UP[cut] : 0)] : sl0;
   const boxes = avoidBoxes(c, cut, view);
   // brushed accent at the outer hip (red on black / black on red), kept clear of the logos
   let accent = '';
