@@ -20,7 +20,7 @@ const CROPS = JSON.parse(fs.readFileSync(path.join(PROD, 'crops.json'), 'utf8'))
 
 // ------------------------------------------------------------------ order
 const DATE = '9 December 2026';
-const REV = 'B';
+const REV = 'C';
 const SIZES = ['S', 'M', 'L', 'XL'];
 // per style, both events: 28 fighters per event over 2 colours x 2 cuts = 7 per style per event
 // (fight card weights: 56/61 kg S, 66/70 kg M, 74-77 kg L, 93 kg XL) + a buffer of one S, M, L
@@ -82,7 +82,7 @@ function rowsFor(cut) {
   const wb = WB_SEAM[cut], fsCut = cut === 'fight-short';
   const sz = (q) => `${cm(q.w, cut)} × ${cm(q.h, cut)} cm`;
   const top = (q) => `top ${cm(q.y - wb, cut)} cm below the waistband seam`;
-  const legYac = (q, view) => {
+  const legLogo = (q, view) => {
     const cx = q.x + q.w / 2;
     return `${view === 'back' ? 'Back' : 'Front'}, wearer's right leg: centre ${cm(Math.abs(cx - 1000), cut)} cm from CF, bottom ${cm(hemAt(cut, view, cx) - (q.y + q.h), cut)} cm above the hem`;
   };
@@ -92,15 +92,15 @@ function rowsFor(cut) {
     return `${off < 1 ? 'centred on the side' : `${off.toFixed(1)} cm behind the side seam`}, top ${cm(q.y - ref.y, cut)} cm below the waistband; vertical, reads upward`;
   };
   const crest = find(cut, 'front', 'crest'), word = find(cut, 'back', 'warWide');
-  const yf = find(cut, 'front', 'yac'), yb = find(cut, 'back', 'yac'), ys = find(cut, 'side-wordmark', 'yac'), ax = find(cut, 'side-sash', 'axWord');
+  const af = find(cut, 'front', 'axWord'), yb = find(cut, 'back', 'yac'), ys = find(cut, 'side-wordmark', 'yac'), ax = find(cut, 'side-sash', 'axWord');
   const sf = find(cut, 'front', 'sash'), sb = find(cut, 'back', 'sash');
   const wbF = find(cut, 'front', fsCut ? 'ccPanel' : 'ccEmblem'), wbB = find(cut, 'back', 'ccWord');
   const sash = { 'fight-short': { w: 112, ang: 58 }, compression: { w: 90, ang: 72 } }[cut];
   return [
     { label: 'WAR FC crest', size: sz(crest), pos: `Front, centred on CF, ${top(crest)}`, pins: [['front', ctr(crest)]] },
     { label: 'WAR FC wordmark', size: sz(word), pos: `Back, centred on CF, ${top(word)}`, pins: [['back', ctr(word)]] },
-    { label: 'Your Automotive Centre', size: sz(yf), pos: legYac(yf, 'front'), pins: [['front', ctr(yf)]] },
-    { label: 'Your Automotive Centre', size: sz(yb), pos: legYac(yb, 'back'), pins: [['back', ctr(yb)]] },
+    { label: 'AX Carpentry', size: sz(af), pos: legLogo(af, 'front'), pins: [['front', ctr(af)]] },
+    { label: 'Your Automotive Centre', size: sz(yb), pos: legLogo(yb, 'back'), pins: [['back', ctr(yb)]] },
     { label: 'Your Automotive Centre', size: `${cm(ys.h, cut)} × ${cm(ys.w, cut)} cm`, pos: `Right side, ${side(ys, 'side-wordmark')}`, pins: [['side-wordmark', ctr(ys)]] },
     { label: 'AX Carpentry', size: `${cm(ax.h, cut)} × ${cm(ax.w, cut)} cm`, pos: `Left side, ${side(ax, 'side-sash')}`, pins: [['side-sash', ctr(ax)]] },
     { label: 'PROVE YOU BELONG sash', size: `${cm(sash.w, cut)} cm band`, pos: `Wearer's left leg, front and back, at ${sash.ang}°; runs into the hem and round the side`, pins: [['front', [sf.tx, sf.ty]], ['back', [sb.tx, sb.ty]]] },

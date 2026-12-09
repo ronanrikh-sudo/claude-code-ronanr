@@ -82,7 +82,7 @@ for f in sorted(os.listdir(src)):
         Image.open(os.path.join(src, f)).convert('RGB').save(os.path.join(out, f[:-4] + '.jpg'), quality=90)
 `, path.join(PROD, 'mockups'), path.join(D, '03_Mockups')]);
 fs.writeFileSync(path.join(D, 'README.txt'), `WAR FC OFFICIAL FIGHT SHORTS - PRODUCTION FILES
-Order ref ${REF} (Rev B) - prepared by CAGECRAFT Fightwear
+Order ref ${REF} (Rev C) - prepared by CAGECRAFT Fightwear
 68 pairs: 4 styles x 17 (S 3, M 8, L 4, XL 2 each). Full specification in the tech pack.
 
 STYLES

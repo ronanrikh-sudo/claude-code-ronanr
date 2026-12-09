@@ -179,15 +179,16 @@ const MARKS = {
     back: [['warWide', 1000, 885, 420], BACK_SPONSOR ? ['yac', 1178, 1168, 244] : ['crown', 1172, 1180, 180]],
   },
 };
-// supplier cuts (Dec 2026 production): Your Automotive Centre moves off the back hip to the lower
-// wearer's-right leg, front and back, under the claw streaks (client sketch); the streaks move up to make room
+// supplier cuts (Dec 2026 production): the lower wearer's-right leg carries a sponsor under the claw streaks
+// (client sketch; the streaks move up to make room). Front: AX Carpentry wordmark (presenting partner, the
+// WAR owner's call); back: Your Automotive Centre, which keeps the right side too
 const MARKS_SUP = {
   'fight-short': {
-    'front-D': [['crest', 1000, 1000, 800], ['yac', 712, 1578, 250]],
+    'front-D': [['crest', 1000, 1000, 800], ['axWord', 728, 1584, 340]],
     back: [['warWide', 1000, 905, 560], ['yac', 1288, 1578, 250]],
   },
   compression: {
-    'front-D': [['crest', 1000, 990, 560], ['yac', 774, 1626, 210]],
+    'front-D': [['crest', 1000, 990, 560], ['axWord', 778, 1628, 290]],
     back: [['warWide', 1000, 885, 420], ['yac', 1226, 1626, 210]],
   },
 };
