@@ -189,7 +189,9 @@ const cutPage = (cut) => {
       '<b>No J-stitch</b>: it would cut through the WAR crest.',
       'Light 4-way stretch fabric for kicking. Crest crosses the CF seam: line the print up across it.',
       'Thread: black on BLK, white on WHT.']
-    : ['Template: FRONT BACK 2 SEAM SHORTER CUT, 7.4" inseam.', 'CAGECRAFT emblem printed on the band (no waist panel).', 'Crest crosses both front panel seams: line the print up across them.', 'Hem bands printed with the leg artwork.', 'Thread: black on BLK, white on WHT.'];
+    : ['Template: FRONT BACK 2 SEAM SHORTER CUT, 7.4" inseam. Standard fit, your size chart.',
+      '<b>Waistband in the same printed fabric as the shorts</b>, over elastic, with a <b>silicone anti-slip gripper</b> inside. <b>Not a woven elastic band.</b>',
+      'CAGECRAFT emblem printed on the band at front CF (no waist panel), wordmark at back CF.', 'Crest crosses both front panel seams: line the print up across them.', 'Hem bands printed with the leg artwork.', 'Thread: black on BLK, white on WHT.'];
   return pageHtml(`
     <h1>${PRODUCT_NAME[cut]} · ${STYLES.filter((s) => s.p.key === cut).map((s) => s.code).join(' / ')}</h1>
     <p class="lead">Logo positions at size M (BLK shown; WHT is the same layout). Cyan lines are guides only.</p>

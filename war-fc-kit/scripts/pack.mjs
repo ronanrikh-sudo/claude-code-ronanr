@@ -113,6 +113,8 @@ IMPORTANT
     light 4-way stretch fabric. No J-stitch (it would cut through the WAR crest).
     The band gathers at the sides and back: fit the band print to your band strip so the crowns
     and CAGECRAFT read cleanly when worn.
+  - Compression short: waistband in the same printed fabric as the shorts, over elastic, with a
+    silicone anti-slip gripper inside. Not a woven elastic band.
   - Logos crossing seams (fight short crest at CF; compression crest at the front panel seams)
     must line up within 3 mm. No logo may fall into a seam allowance or the hem turn.
   - Please send a digital proof on your pattern pieces and a strike-off per colourway before bulk.
