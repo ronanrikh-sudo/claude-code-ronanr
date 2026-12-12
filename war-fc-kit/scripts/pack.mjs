@@ -84,12 +84,12 @@ for f in sorted(os.listdir(src)):
         Image.open(os.path.join(src, f)).convert('RGB').save(os.path.join(out, f[:-4] + '.jpg'), quality=90)
 `, path.join(PROD, 'mockups'), path.join(D, '03_Mockups')]);
 fs.writeFileSync(path.join(D, 'README.txt'), `WAR FC OFFICIAL FIGHT SHORTS - PRODUCTION FILES
-Order ref ${REF} (Rev D) - prepared by CAGECRAFT Fightwear
+Order ref ${REF} (Rev E) - prepared by CAGECRAFT Fightwear
 68 pairs: 4 styles x 17 (S 3, M 8, L 4, XL 2 each). Full specification in the tech pack.
 
 STYLES
-  WFC-FS-BLK  Fight short, Black Corner        NON VELCRO CURVED SHORTER CUT (4.5" inseam)
-  WFC-FS-WHT  Fight short, White Corner        NON VELCRO CURVED SHORTER CUT (4.5" inseam)
+  WFC-FS-BLK  Fight short, Black Corner        NON VELCRO CURVED CUT (7.5" inseam)
+  WFC-FS-WHT  Fight short, White Corner        NON VELCRO CURVED CUT (7.5" inseam)
   WFC-CP-BLK  Compression short, Black Corner  FRONT BACK 2 SEAM SHORTER CUT (7.4" inseam)
   WFC-CP-WHT  Compression short, White Corner  FRONT BACK 2 SEAM SHORTER CUT (7.4" inseam)
 
@@ -108,7 +108,11 @@ IMPORTANT
   - CYAN LINES ARE GUIDES ONLY. DO NOT PRINT THEM. Produce from the _ART files.
   - Artwork is drawn at size M. Grade it with your pattern for S, L and XL and keep logos on
     their landmarks (CF, waistband seam, side seam). Positions in cm are in the tech pack.
-  - Fight short: no J-stitch (it would cut through the WAR crest).
+  - Fight short: 7.5" inseam (size M), finishing 2-3" above the knee. Anti-slip waistband
+    (silicone gripper inside the band + internal drawcord), small side splits of about 3" (7.5 cm),
+    light 4-way stretch fabric. No J-stitch (it would cut through the WAR crest).
+    The band gathers at the sides and back: fit the band print to your band strip so the crowns
+    and CAGECRAFT read cleanly when worn.
   - Logos crossing seams (fight short crest at CF; compression crest at the front panel seams)
     must line up within 3 mm. No logo may fall into a seam allowance or the hem turn.
   - Please send a digital proof on your pattern pieces and a strike-off per colourway before bulk.

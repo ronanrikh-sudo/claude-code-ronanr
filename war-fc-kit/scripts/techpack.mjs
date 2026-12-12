@@ -19,8 +19,8 @@ fs.mkdirSync(THUMB, { recursive: true });
 const CROPS = JSON.parse(fs.readFileSync(path.join(PROD, 'crops.json'), 'utf8'));
 
 // ------------------------------------------------------------------ order
-const DATE = '9 December 2026';
-const REV = 'D';
+const DATE = '12 December 2026';
+const REV = 'E';
 const SIZES = ['S', 'M', 'L', 'XL'];
 // per style, both events: 28 fighters per event over 2 colours x 2 cuts = 7 per style per event
 // (fight card weights: 56/61 kg S, 66/70 kg M, 74-77 kg L, 93 kg XL) + a buffer of one S, M, L
@@ -33,7 +33,7 @@ const VIEW_NAME = { front: 'Front', back: 'Back', 'side-wordmark': 'Side-Right',
 const VIEW_LABEL = { front: 'Front', back: 'Back', 'side-wordmark': 'Right side', 'side-sash': 'Left side' };
 const STYLES = Object.values(PRODUCTS).flatMap((p) => Object.values(CONCEPTS).map((c) => ({ p, c, code: `WFC-${CODE[p.key]}-${COL[c.key]}` })));
 const TEMPLATE = {
-  'fight-short': { name: 'NON VELCRO CURVED SHORTER CUT', inseam: '4.5"' },
+  'fight-short': { name: 'NON VELCRO CURVED CUT', inseam: '7.5"' },
   compression: { name: 'FRONT BACK 2 SEAM SHORTER CUT', inseam: '7.4"' },
 };
 const PRODUCT_NAME = { 'fight-short': 'Fight short', compression: 'Compression short' };
@@ -183,7 +183,12 @@ const cutPage = (cut) => {
     return `<div><div style="position:relative;height:62mm;aspect-ratio:${cr.w}/${cr.h};margin:0 auto"><img src="${prev(code, view)}" style="width:100%;height:100%;display:block">${pins}</div><div class="cap">${VIEW_LABEL[view]}</div></div>`;
   };
   const notes = fsCut
-    ? ['Template: NON VELCRO CURVED SHORTER CUT, 4.5" inseam.', 'Keep the front waist panel; print it as artwork.', '<b>No J-stitch</b>: it would cut through the WAR crest.', 'Crest crosses the CF seam: line the print up across it.', 'Thread: black on BLK, white on WHT.']
+    ? ['Template: NON VELCRO CURVED CUT, <b>7.5" inseam</b> (size M), finishing 2–3" above the knee. Standard fit, your size chart.',
+      '<b>Anti-slip waistband</b>: covered elastic, silicone gripper inside the band, internal drawcord. Keep the flat front panel. Print the band as artwork; where it gathers (sides, back) fit the print to your band strip so the crowns and CAGECRAFT read cleanly when worn.',
+      '<b>Small side splits</b>, about 3" (7.5 cm), on the outer seams.',
+      '<b>No J-stitch</b>: it would cut through the WAR crest.',
+      'Light 4-way stretch fabric for kicking. Crest crosses the CF seam: line the print up across it.',
+      'Thread: black on BLK, white on WHT.']
     : ['Template: FRONT BACK 2 SEAM SHORTER CUT, 7.4" inseam.', 'CAGECRAFT emblem printed on the band (no waist panel).', 'Crest crosses both front panel seams: line the print up across them.', 'Hem bands printed with the leg artwork.', 'Thread: black on BLK, white on WHT.'];
   return pageHtml(`
     <h1>${PRODUCT_NAME[cut]} · ${STYLES.filter((s) => s.p.key === cut).map((s) => s.code).join(' / ')}</h1>
