@@ -11,12 +11,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 import { W, H, f, frame, baseDefs, shadingPass, stitch, flatlock, fold, crease, glow, symOutline, mirrorD, both } from './kit.mjs';
 import { warLogo, axLogo, axWordmark, axEmblem, axStacked, yacLogo, cagecraftLogo, emblemLogo, place, heightAt, CROWN_D, CROWN_BOX, WAR_RED, WHITE } from './brand.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SAIRA = fs.readFileSync(path.join(here, '../assets/fonts/saira-italic-latin.woff2')).toString('base64');
 const FONT_CSS = `<style>@font-face{font-family:'Saira WAR';font-style:italic;font-weight:100 900;src:url(data:font/woff2;base64,${SAIRA}) format('woff2');}</style>`;
+// sash lettering as outlines (scripts/outline_text.mjs): print files carry paths, not an embedded font
+const SASH_TEXT = JSON.parse(fs.readFileSync(path.join(here, '../assets/sash_text.json'), 'utf8'));
+const sashText = (x, y, size, fill) => `<path d="${SASH_TEXT.d}" fill="${fill}" transform="translate(${f(x)} ${f(y)}) scale(${(size / 1000).toFixed(5)})"/>`;
 
 // ---------------------------------------------------------------------------- production build
 // BUILD.supplier = true puts the approved design on the supplier's templates (Dec 2026 order):
@@ -46,14 +50,24 @@ const CP2 = {
   front: 'M826,816 C823,960 826,1080 846,1150 C872,1236 940,1282 1000,1292',
   back: 'M764,816 C758,960 768,1090 806,1160 C850,1240 930,1284 1000,1292',
 };
-// print-file frame: art masked to the outline + bleed, waistband on top with its own bleed, cyan guides
+// print-file frame: art clipped to the outline grown by the bleed, waistband on top with its own bleed,
+// cyan guides. The bleed outline is a real offset path (scripts/bleed_offset.py), not an SVG mask: Chromium
+// writes masked content to PDF as a bitmap, and the supplier needs the artwork as vectors.
+const BLEED_CACHE = new Map();
+function bleedPath(sil) {
+  if (!BLEED_CACHE.has(sil)) {
+    const py = path.join(path.dirname(new URL(import.meta.url).pathname), 'bleed_offset.py');
+    BLEED_CACHE.set(sil, execFileSync('python3', ['-I', py], { input: JSON.stringify({ d: sil, r: BLEED }), encoding: 'utf8' }));
+  }
+  return BLEED_CACHE.get(sil);
+}
 function printFrame(body, wbArt, sil, wbBleed, guides, extraDefs = '') {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <defs>${baseDefs()}${extraDefs}
-    <mask id="bleed" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><path d="${sil}" fill="#fff" stroke="#fff" stroke-width="${BLEED * 2}" stroke-linejoin="round"/></mask>
+    <clipPath id="bleed"><path d="${bleedPath(sil)}"/></clipPath>
     <clipPath id="wbb"><path d="${wbBleed}"/></clipPath></defs>
   <rect width="${W}" height="${H}" fill="#fff"/>
-  <g mask="url(#bleed)">${body}</g>
+  <g clip-path="url(#bleed)">${body}</g>
   ${wbArt ? `<g clip-path="url(#wbb)"><path d="${wbBleed}" fill="#0f0f0f"/>${wbArt}</g>` : ''}
   <g fill="none" stroke="${GUIDE}" stroke-width="3" id="guides">${guides}</g>
   </svg>`;
@@ -278,7 +292,7 @@ function sash(c, cut, view) {
   const mir = view === 'back';
   const len = 1100, w = s.w, fs_ = w * s.font, textW = fs_ * 11.4; // measured in Chromium: Saira 900 italic, 0.12em tracking
   const sp = (x, dir) => `<path d="M${f(x)},0 L${f(x + dir * s.spear * 0.12)},${f(-w * 0.07)} L${f(x + dir * s.spear)},0 L${f(x + dir * s.spear * 0.12)},${f(w * 0.07)} Z" fill="${c.spear}"/>`;
-  const inner = `<text x="${s.mid}" y="${f(fs_ * 0.36)}" text-anchor="middle" font-family="'Saira WAR'" font-style="italic" font-weight="900" font-size="${f(fs_)}" letter-spacing="${f(fs_ * 0.12)}" fill="${WHITE}">PROVE YOU BELONG</text>
+  const inner = `${sashText(s.mid, fs_ * 0.36, fs_, WHITE)}
       ${sp(s.mid - textW / 2 - 18, -1)}${sp(s.mid + textW / 2 + 18, 1)}`;
   return `<g data-part="sash" transform="translate(${mir ? W - s.x0 : s.x0} ${s.y0}) rotate(${mir ? -180 - s.ang : s.ang})">
       <rect x="0" y="${-w / 2}" width="${len}" height="${w}" fill="${c.sash}"/>
@@ -297,7 +311,7 @@ export function sashStrip(c, cut, len = 1100) {
     <rect x="0" y="${-w / 2}" width="${len}" height="${w}" fill="${c.sash}"/>
     <rect x="0" y="${-w / 2 - 13}" width="${len}" height="6" fill="${c.keyline}"/>
     <rect x="0" y="${w / 2 + 7}" width="${len}" height="6" fill="${c.keyline}"/>
-    <text x="${mid}" y="${f(fs_ * 0.36)}" text-anchor="middle" font-family="'Saira WAR'" font-style="italic" font-weight="900" font-size="${f(fs_)}" letter-spacing="${f(fs_ * 0.12)}" fill="${WHITE}">PROVE YOU BELONG</text>
+    ${sashText(mid, fs_ * 0.36, fs_, WHITE)}
     ${sp(mid - textW / 2 - 18, -1)}${sp(mid + textW / 2 + 18, 1)}</svg>`;
 }
 

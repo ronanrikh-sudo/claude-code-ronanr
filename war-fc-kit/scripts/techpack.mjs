@@ -19,7 +19,7 @@ fs.mkdirSync(THUMB, { recursive: true });
 const CROPS = JSON.parse(fs.readFileSync(path.join(PROD, 'crops.json'), 'utf8'));
 
 // ------------------------------------------------------------------ order
-const DATE = '12 December 2026';
+const DATE = '17 December 2026';
 const REV = 'E';
 const SIZES = ['S', 'M', 'L', 'XL'];
 // per style, both events: 28 fighters per event over 2 colours x 2 cuts = 7 per style per event
@@ -230,8 +230,8 @@ pages.push(pageHtml(`
       <li>Size/care labels and packaging (polybag per pair, style code + size on the bag).</li>
       <li>Lead time and ship date.</li></ul>
       <h2>Files (zip)</h2><ul>
-      <li><b>01_Print-Artwork</b>: per style and view, _ART.pdf (print), _GUIDE.pdf (with guides), _ART.png (150 dpi).</li>
-      <li><b>02_Logos</b>: each logo as PDF + SVG.</li>
+      <li><b>01_Print-Artwork</b>: per style and view, _ART.pdf + _ART.svg (print, full vector, no fonts), _GUIDE.pdf (with guides), _ART-preview.jpg (preview only).</li>
+      <li><b>02_Logos</b>: each logo as vector PDF + SVG.</li>
       <li><b>03_Mockups</b>: every style and view.</li></ul></div>
   </div>`));
 

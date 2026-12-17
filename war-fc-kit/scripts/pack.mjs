@@ -50,15 +50,17 @@ for (const [name, logo] of LOGO_SET) {
   const wcm = 20, hcm = +((20 * h) / w).toFixed(3); // vector, scale freely
   await toPdf(svg, wcm, hcm, path.join(LOGOS, `${name}.pdf`));
 }
-// sash strips: lettering outlined via PDF -> SVG (no font needed)
+// sash strips: the lettering is already outlined (assets/sash_text.json), so the SVG is written directly
 for (const c of Object.values(CONCEPTS)) for (const p of Object.values(PRODUCTS)) {
   const svg = sashStrip(c, p.key);
   const [, vw, vh] = svg.match(/viewBox="0 [^ ]+ (\S+) (\S+)"/).map(Number);
   const k = PX_PER_CM[p.key], wcm = +(vw / k).toFixed(2), hcm = +(vh / k).toFixed(3);
   const name = `PROVE-YOU-BELONG-Sash_${p.key === 'fight-short' ? 'FS' : 'CP'}-${c.key === 'black' ? 'BLK' : 'WHT'}`;
   const pdf = path.join(LOGOS, `${name}.pdf`);
-  await toPdf(svg, wcm, hcm, pdf); // 1:1 at size M
-  execFileSync('pdftocairo', ['-svg', pdf, path.join(LOGOS, `${name}.svg`)]);
+  const clean = svg.replace(/<style>@font-face[\s\S]*?<\/style>/g, '');
+  if (/<image|<text|url\(data:/.test(clean)) throw new Error(`sash not pure vector: ${name}`);
+  fs.writeFileSync(path.join(LOGOS, `${name}.svg`), clean);
+  await toPdf(clean, wcm, hcm, pdf); // 1:1 at size M
 }
 await browser.close();
 
@@ -72,9 +74,25 @@ fs.copyFileSync(path.join(PROD, 'WAR-FC-Fight-Shorts-Tech-Pack.pdf'), path.join(
 for (const f of fs.readdirSync(path.join(PROD, 'print')).sort()) {
   const style = f.split('_')[0];
   fs.mkdirSync(path.join(D, '01_Print-Artwork', style), { recursive: true });
-  fs.copyFileSync(path.join(PROD, 'print', f), path.join(D, '01_Print-Artwork', style, f));
+  if (!f.endsWith('_ART.png')) fs.copyFileSync(path.join(PROD, 'print', f), path.join(D, '01_Print-Artwork', style, f));
 }
+// the 150 dpi rasters are previews only: shipped as JPG to keep the zip small enough to email
+execFileSync('python3', ['-c', `
+import sys, os
+from PIL import Image
+src, out = sys.argv[1], sys.argv[2]
+for f in sorted(os.listdir(src)):
+    if f.endswith('_ART.png'):
+        style = f.split('_')[0]
+        Image.open(os.path.join(src, f)).convert('RGB').save(os.path.join(out, style, f[:-4] + '-preview.jpg'), quality=88)
+`, path.join(PROD, 'print'), path.join(D, '01_Print-Artwork')]);
 for (const f of fs.readdirSync(LOGOS).sort()) fs.copyFileSync(path.join(LOGOS, f), path.join(D, '02_Logos', f));
+// the sponsors' own vector files, untouched, for reference (Your Automotive Centre only ever sent a PNG)
+const ORIG = path.join(D, '02_Logos', 'Originals-as-supplied');
+fs.mkdirSync(ORIG);
+for (const [src, out] of [['WarFC-Logo.svg', 'WAR-FC-Logo_as-supplied.svg'], ['ax-orange-over-black.pdf', 'AX-Carpentry_as-supplied.pdf'], ['ax-orange-over-black.svg', 'AX-Carpentry_as-supplied.svg']]) {
+  fs.copyFileSync(path.join(ROOT, 'assets/src', src), path.join(ORIG, out));
+}
 execFileSync('python3', ['-c', `
 import sys, os
 from PIL import Image
@@ -85,6 +103,7 @@ for f in sorted(os.listdir(src)):
 `, path.join(PROD, 'mockups'), path.join(D, '03_Mockups')]);
 fs.writeFileSync(path.join(D, 'README.txt'), `WAR FC OFFICIAL FIGHT SHORTS - PRODUCTION FILES
 Order ref ${REF} (Rev E) - prepared by CAGECRAFT Fightwear
+Re-issued 17 December 2026 with all print artwork as full vector. Design unchanged from Rev E.
 68 pairs: 4 styles x 17 (S 3, M 8, L 4, XL 2 each). Full specification in the tech pack.
 
 STYLES
@@ -96,13 +115,25 @@ STYLES
 FOLDERS
   00_Tech-Pack      Tech pack PDF (4 pages): order and sizes, logo positions in cm per cut, colours, notes.
   01_Print-Artwork  One folder per style. Views: Front, Back, Side-Right (wearer's right), Side-Left (wearer's left).
-                    <style>_<view>_ART.pdf    print-ready vector artwork, 1:1 at size M, bleed past the outline
+                    <style>_<view>_ART.pdf    PRINT FILE. Full vector, 1:1 at size M, bleed past the outline
+                    <style>_<view>_ART.svg    the same artwork as SVG (opens in Illustrator / CorelDRAW)
                     <style>_<view>_GUIDE.pdf  same artwork + CYAN guide lines (template outline, seams) + label
-                    <style>_<view>_ART.png    150 dpi raster of the ART file
+                    <style>_<view>_ART-preview.jpg  preview only (150 dpi), not for print
   02_Logos          Each logo on its own, vector PDF + SVG, in the colourways used.
                     "_White" logos are white on a transparent background.
                     Sash strips are 1:1 at size M with the lettering outlined.
-  03_Mockups        Flat-lay mockups of every style and view.
+                    Originals-as-supplied: WAR FC's and AX Carpentry's own vector files, untouched.
+  03_Mockups        Flat-lay mockups of every style and view (preview only).
+
+VECTOR FILES
+  Every _ART.pdf / _ART.svg is 100% vector: no embedded images and no fonts (all lettering is
+  converted to outlines). Every file in 02_Logos is vector.
+    WAR FC crest, wordmark, crown   from WAR FC's own vector logo file
+    AX Carpentry                    from AX Carpentry's own vector logo file
+    Your Automotive Centre          only ever supplied as a PNG, so redrawn as a clean vector (one colour)
+    CAGECRAFT emblem and wordmark   redrawn as clean vectors
+    PROVE YOU BELONG sash, streaks  drawn as vectors
+  Only the _ART-preview.jpg files and 03_Mockups are images, and they are for reference only.
 
 IMPORTANT
   - CYAN LINES ARE GUIDES ONLY. DO NOT PRINT THEM. Produce from the _ART files.

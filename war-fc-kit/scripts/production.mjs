@@ -2,8 +2,10 @@
 //   node scripts/production.mjs [filter]
 // out/production/mockups/<code>_<view>.png   shaded flat-lays on the supplier cuts (studio background)
 // out/production/mockups/cutouts/...         the same, transparent (for the tech pack)
-// out/production/print/<code>_<view>_ART.pdf    print artwork at 1:1 for size M, cropped to the garment: vector,
-//                                               bleed (45 px ≈ 1.8–2 cm) past the template outline, no guides
+// out/production/print/<code>_<view>_ART.pdf    print artwork at 1:1 for size M, cropped to the garment: pure
+//                                               vector (no images, no fonts), bleed (45 px ≈ 1.8–2 cm) past the
+//                                               template outline, no guides
+// out/production/print/<code>_<view>_ART.svg    the same artwork as SVG
 // out/production/print/<code>_<view>_GUIDE.pdf  the same with cyan guide lines (template outline, seams) + label
 // out/production/print/<code>_<view>_ART.png    150 dpi raster of the ART file
 // out/production/preview/<code>_<view>.png      screen preview with guides (for the tech pack)
@@ -59,6 +61,11 @@ for (const p of Object.values(PRODUCTS)) for (const c of Object.values(CONCEPTS)
   const art = svg.replace(/<g fill="none" stroke="#00AEEF"[^>]*id="guides">[\s\S]*?<\/g>(?=\s*<\/svg>)/, '');
   if (art.includes(GUIDE)) throw new Error(`guides not stripped: ${name}`);
   const sized = (s) => s.replace(`width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"`, `width="${wcm}cm" height="${hcm}cm" viewBox="${cx} ${cy} ${cw} ${ch}"`);
+  // the same artwork as a standalone SVG (for Illustrator / CorelDRAW): no embedded font (the lettering is
+  // outlined), so the unused @font-face block is dropped
+  const artSvg = sized(art).replace(/<style>@font-face[\s\S]*?<\/style>/g, '');
+  if (/<image|<text|url\(data:/.test(artSvg)) throw new Error(`ART.svg not pure vector: ${name}`);
+  fs.writeFileSync(path.join(OUT, 'print', `${name}_ART.svg`), `<?xml version="1.0" encoding="UTF-8"?>\n${artSvg}`);
   for (const [suffix, s] of [['ART', art], ['GUIDE', svg.replace(/<\/svg>\s*$/, `${label}</svg>`)]]) {
     const pdfPage = await browser.newPage();
     await pdfPage.setContent(`<!doctype html><html><head><style>@page{size:${wcm}cm ${hcm}cm;margin:0}html,body{margin:0}svg{display:block}</style></head><body>${sized(s)}</body></html>`);
