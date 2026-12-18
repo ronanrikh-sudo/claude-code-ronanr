@@ -60,8 +60,8 @@ training tee in Idea B.2 (100). Two suppliers, so two packs, each opening with a
   `out/production/Rival-Gym-Fightwear_Production-Files_RVL-2026-12-FW.zip` (print artwork per view, logos, hem pattern strips, mockups, README).
   - `RVL-RG-BLK` rashguard on the supplier's standard short-sleeve template (our Legacy rashguard), drawn to the Legacy chart
     (M 45.5 cm half-chest, 69.5 cm body length; the pitch drawing was long, so the body below the sleeves is shortened).
-  - `RVL-MS-BLK` MMA shorts on the NON VELCRO CURVED SHORTER CUT, **4.5" inseam** (7.5" was too long), with **straight side
-    slits** (about 4 cm, square corners) instead of the curved cut. Plain black waistband, no J-stitch (it would cross the oval).
+  - `RVL-MS-BLK` MMA shorts on the NON VELCRO SHORTER CUT, **6" inseam** (Rev B; Rev A was the 4.5" curved cut, and 7.5" was
+    too long), square corners plus an added **straight side slit** (about 4 cm; the template has none). Plain black waistband, no J-stitch (it would cross the oval).
 - **Training tee** (`RVL-2026-12-TEE`, white print on a black blank): `out/production/Rival-Gym-Training-Tee_Order-Form-Tech-Pack.pdf` (2 pages)
   and `out/production/Rival-Gym-Training-Tee_Production-Files_RVL-2026-12-TEE.zip`. Front chest oval 30 cm wide, 8 cm below the neck seam;
   back-neck lockup 11.5 cm wide, 4 cm below the back neck seam; one size for XS–3XL.

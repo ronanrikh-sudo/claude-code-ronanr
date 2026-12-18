@@ -65,7 +65,7 @@ const MOCK_CROP = JSON.parse(fs.readFileSync(path.join(THUMB, 'crops.json'), 'ut
 const b64 = (p, mime = 'image/jpeg') => `data:${mime};base64,${fs.readFileSync(p).toString('base64')}`;
 const mock = (name) => b64(path.join(THUMB, `mock_${name}.jpg`));
 const prev = (name) => b64(path.join(THUMB, `prev_${name}.jpg`));
-const TEMPLATE_IMG = b64(path.join(ROOT, 'assets/src/supplier/template-fight-short-non-velcro-curved-shorter-4.5in.png'), 'image/png');
+const TEMPLATE_IMG = b64(path.join(ROOT, 'assets/src/supplier/template-fight-short-non-velcro-shorter-6in.jpg'), 'image/jpeg');
 const teeArt = (view) => fs.readFileSync(path.join(PROD, 'tee-art', `${TEE_SIZES[view].file}.svg`), 'utf8').replace(/^<\?xml[^>]*>\s*/, '').replace(/width="[^"]*" height="[^"]*"/, 'width="100%"');
 
 // ------------------------------------------------------------------ layout
@@ -102,12 +102,12 @@ const CSS = `
   .change .ch{font:900 10px/1 'Inter Display',Inter;text-transform:uppercase;letter-spacing:.1em;color:${RED}}
   ul{padding-left:13px} li{margin:2px 0}
 `;
-const makeDoc = (title, ref) => {
+const makeDoc = (title, ref, rev) => {
   const pages = [];
   return {
     pages,
     add(body) {
-      pages.push(`<section class="page"><div class="hd"><span>${title}</span><span>Ref ${ref} · Rev ${REV} · ${DATE}</span></div>${body}
+      pages.push(`<section class="page"><div class="hd"><span>${title}</span><span>Ref ${ref} · Rev ${rev} · ${DATE}</span></div>${body}
         <div class="ft2">CAGECRAFT Fightwear · confidential artwork, for this order only</div><div class="ft">Page ${pages.length + 1} / {{TOTAL}}</div></section>`);
     },
     html() { return `<!doctype html><html><head><meta charset="utf-8"><style>${CSS}</style></head><body>${pages.join('').replaceAll('{{TOTAL}}', String(pages.length))}</body></html>`; },
@@ -127,11 +127,12 @@ const placeTable = (rows) => `<table style="font-size:9.5px">
   ${rows.map((r) => `<tr><td><span class="num">${r.n}</span></td><td style="font-weight:700">${r.label}</td><td>${r.size}</td><td>${r.pos}</td></tr>`).join('')}</table>`;
 
 // ================================================================== FIGHTWEAR
-const fw = makeDoc('Rival Gym fightwear · order form + tech pack', REF_FW);
+const fw = makeDoc('Rival Gym fightwear · order form + tech pack', REF_FW, REV.fw);
 const fwTotal = sum(FW_STYLES.map((s) => s.qty));
 fw.add(`
   <h1>Order form · Rival Gym fightwear</h1>
-  <p class="lead">${fwTotal} pieces in 2 styles, fully sublimated on your standard templates and size chart (no custom sizing). Print artwork is in the zip.</p>
+  <p class="lead">${fwTotal} pieces in 2 styles, fully sublimated on your standard templates and size chart (no custom sizing). Print artwork is in the zip.
+    <b style="color:${RED}">Rev B: the MMA shorts move to your NON VELCRO SHORTER CUT (6" inseam), with a straight side slit added. Replaces Rev A (4.5" curved cut). Rashguard unchanged.</b></p>
   <div style="display:grid;grid-template-columns:1fr 1fr 74mm;gap:5mm;margin-top:4.5mm">
     ${FW_STYLES.map((s) => `<div class="card">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:2mm"><img src="${mock(`${s.code}_Front`)}" style="width:100%;height:50mm;object-fit:contain"><img src="${mock(`${s.code}_Back`)}" style="width:100%;height:50mm;object-fit:contain"></div>
@@ -174,10 +175,10 @@ fw.add(`
 // MMA shorts
 const slitCm = SLIT_CM, inch = (slitCm / 2.54).toFixed(1);
 const msNotes = [
-  'Template: <b>NON VELCRO CURVED SHORTER CUT, 4.5" inseam</b> (size M). Standard fit, your size chart. Not the 7.5" cut: too long for this order.',
-  `<b>Change: straight side slits, not the curved cut.</b> Square hem corners and a straight slit of about ${slitCm} cm (${inch}") up each side seam, finished like your NON VELCRO STRAIGHT CUT. Bar-tack the top of each slit.`,
+  'Template: <b>NON VELCRO SHORTER CUT, 6" inseam</b> (size M), square hem corners. Standard fit, your size chart. <b>Replaces the 4.5" curved cut in Rev A.</b>',
+  `<b>Change: add a straight side slit.</b> Your template has none. Keep the square hem corners and open each side seam for about ${slitCm} cm (${inch}") up from the hem, finished like your NON VELCRO STRAIGHT CUT. Bar-tack the top of each slit.`,
   'Waistband: as the template (elastic, flat front panel, drawcord inside), <b>solid black, no print</b>.',
-  '<b>No J-stitch</b> faux fly: it would stitch through the RIVAL oval.',
+  '<b>No J-stitch</b> faux fly (as your template): keep the front clear for the RIVAL oval.',
   'The oval crosses the CF seam: line the print up across it within 3 mm.',
   'Hem: straight, double-needle. The artwork keeps 1.5 cm of black above the hem for the hem turn.',
   'Thread: black.',
@@ -201,13 +202,13 @@ const SLIT_DIAGRAM = (() => {
 })();
 fw.add(`
   <h1>MMA shorts · RVL-MS-BLK</h1>
-  <p class="lead">Print positions at size M on your NON VELCRO CURVED SHORTER CUT (4.5"), drawn with the straight side slits. Cyan lines are guides only (outline, waistband seam, front waist panel, dashed = CF seam and slits).</p>
+  <p class="lead">Print positions at size M on your NON VELCRO SHORTER CUT (6"), drawn with the added side slits. Cyan lines are guides only (outline, waistband seam, front waist panel, dashed = CF seam and slits).</p>
   <div style="display:grid;grid-template-columns:auto auto 1fr;gap:5mm;margin-top:3mm;align-items:start">
     ${panel('RVL-MS-BLK_Front', ROWS.shorts, 'front', 74)}${panel('RVL-MS-BLK_Back', ROWS.shorts, 'back', 74)}
     <div class="change"><div class="ch">Change to your template</div>
       <div style="display:grid;grid-template-columns:0.8fr 1.2fr;gap:3mm;margin-top:2mm;align-items:end">
         <div><img src="${TEMPLATE_IMG}" style="width:100%;display:block"><div class="sub">Base: your template</div></div>
-        <div>${SLIT_DIAGRAM}<div class="sub" style="color:${RED};font-weight:700">Make: straight side slit. No curved cut.</div></div>
+        <div>${SLIT_DIAGRAM}<div class="sub" style="color:${RED};font-weight:700">Add: straight side slit (template has none).</div></div>
       </div></div>
   </div>
   <div style="display:grid;grid-template-columns:1fr 100mm;gap:6mm;margin-top:3mm">
@@ -228,7 +229,7 @@ fw.add(`
     <div><h2>Before bulk</h2><ul>
       <li>Digital proof of the artwork on your pattern pieces, size M, for both styles.</li>
       <li>Strike-off for colour sign-off (Rival red on black).</li>
-      <li>One sewn sample of each style. On the shorts, check the 4.5" inseam and the straight side slits.</li></ul>
+      <li>One sewn sample of each style. On the shorts, check the 6" inseam and the side slits.</li></ul>
       <h2>Print</h2><ul>
       <li>Print from the <b>_ART</b> files: 1:1 at size M, 2 cm bleed past the outline. Grade with your pattern for XS–3XL and keep logos on their landmarks (CF, neck seam, waistband seam).</li>
       <li>Cyan lines in the _GUIDE files are guides only. Do not print them.</li>
@@ -245,7 +246,7 @@ fw.add(`
   </div>`);
 
 // ================================================================== TEE
-const tee = makeDoc('Rival Gym training tee · order form + tech pack', REF_TEE);
+const tee = makeDoc('Rival Gym training tee · order form + tech pack', REF_TEE, REV.tee);
 tee.add(`
   <h1>Order form · Rival Gym training tee</h1>
   <p class="lead">${TEE_STYLE.qty} black training tees with a white print on the front chest and the back neck. Print artwork is in the zip (vector, at actual print size).</p>

@@ -1,7 +1,7 @@
 // Rival Gym production renders for the suppliers (Dec 2026 order, confirmed invoice CC2026032).
 //   node scripts/production.mjs
 // Fightwear supplier (full sublimation), on their templates (BUILD.supplier, see garments.mjs):
-//   RVL-RG-BLK  rashguard, Idea A    RVL-MS-BLK  MMA shorts, Idea A (4.5" cut, straight side slits)
+//   RVL-RG-BLK  rashguard, Idea A    RVL-MS-BLK  MMA shorts, Idea A (6" cut, added straight side slits)
 //   out/production/mockups/<code>_<view>.png        shaded flat-lays (studio background); cutouts/ transparent
 //   out/production/print/<code>_<view>_ART.pdf      print artwork 1:1 at size M, cropped to the garment: pure
 //                                                   vector (no images, no fonts), 2 cm bleed past the outline

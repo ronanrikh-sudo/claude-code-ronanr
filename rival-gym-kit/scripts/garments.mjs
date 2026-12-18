@@ -16,9 +16,10 @@ const f = (n) => (typeof n === 'number' ? n.toFixed(1) : n);
 
 // --- production build (Dec 2026 order, CC2026032) ---------------------------
 // BUILD.supplier = true draws the confirmed Idea A kit on the fightwear supplier's templates:
-//  - MMA shorts: NON VELCRO CURVED SHORTER CUT, 4.5" inseam, with STRAIGHT side slits (about 4 cm) in place
-//    of the curved corners. The pitch was drawn on the 7.5" curved cut, so everything below the crotch is
-//    scaled to 60 % (same rise, waistband and oval). No J-stitch: it would stitch through the oval.
+//  - MMA shorts: NON VELCRO SHORTER CUT, 6" inseam (Rev B; Rev A used the 4.5" CURVED SHORTER CUT), square
+//    hem corners plus a STRAIGHT side slit (about 4 cm) that the template does not have. The pitch was drawn
+//    on the 7.5" curved cut, so everything below the crotch is scaled to 80 % (same rise, waistband and oval).
+//    No J-stitch: it would stitch through the oval.
 //  - Rashguard: their standard short-sleeve template (our Legacy rashguard), on the Legacy size chart
 //    (M: 45.5 cm half-chest, 69.5 cm body length). The pitch drawing is long for its width, so the body
 //    below the sleeves is shortened to the chart; the hem pattern is drawn a little finer to suit.
@@ -29,7 +30,7 @@ export const PX_PER_CM = { shorts: 418 / 19.05, rashguard: 752 / 45.5 }; // 7.5"
 export const BLEED = { shorts: 44, rashguard: 33 }; // px, 2 cm
 export const GUIDE = '#00AEEF';
 export const SLIT_CM = 4;
-export const SH_LEG = { crotch: 1432, k: 4.5 / 7.5 };
+export const SH_LEG = { crotch: 1432, k: 6 / 7.5 };
 export const RG_BODY = { y0: 1120, hem: 1889, hps: 561, len: 69.5 };
 const shY = (y) => (BUILD.supplier && y > SH_LEG.crotch ? SH_LEG.crotch + (y - SH_LEG.crotch) * SH_LEG.k : y);
 const rgK = (RG_BODY.hps + RG_BODY.len * PX_PER_CM.rashguard - RG_BODY.y0) / (RG_BODY.hem - RG_BODY.y0);
@@ -411,8 +412,7 @@ const SH_HALF = {
 const SH_SIL = symOutline(SH_HALF);
 const SH_WB = symOutline({ start: [1000, 652], segs: [['Q', 760, 654, 526, 642], ['C', 524, 700, 524, 760, 526, 806], ['Q', 760, 814, 1000, 814]] });
 
-// supplier cut: NON VELCRO CURVED SHORTER CUT (4.5"), with straight side slits in place of the curved
-// corners (square hem corners). Drawn in pitch coordinates; the legs are scaled by shY().
+// supplier cut: NON VELCRO SHORTER CUT (6"), square hem corners, with a straight side slit added. Drawn in pitch coordinates; the legs are scaled by shY().
 const SH_HALF_SUP = {
   start: [1000, 652],
   segs: [

@@ -8,7 +8,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { chromium } from './pw.mjs';
 import { W, H } from './kit.mjs';
-import { PRODUCTS, CONCEPTS, BUILD, PX_PER_CM } from './shorts.mjs';
+import { PRODUCTS, CONCEPTS, BUILD, PX_PER_CM, FS_SLIT_CM } from './shorts.mjs';
 import { WAR_RED, WHITE } from './brand.mjs';
 import { REF } from './techpack-ref.mjs';
 
@@ -19,8 +19,8 @@ fs.mkdirSync(THUMB, { recursive: true });
 const CROPS = JSON.parse(fs.readFileSync(path.join(PROD, 'crops.json'), 'utf8'));
 
 // ------------------------------------------------------------------ order
-const DATE = '17 December 2026';
-const REV = 'E';
+const DATE = '18 December 2026';
+const REV = 'F';
 const SIZES = ['S', 'M', 'L', 'XL'];
 // per style, both events: 28 fighters per event over 2 colours x 2 cuts = 7 per style per event
 // (fight card weights: 56/61 kg S, 66/70 kg M, 74-77 kg L, 93 kg XL) + a buffer of one S, M, L
@@ -33,7 +33,7 @@ const VIEW_NAME = { front: 'Front', back: 'Back', 'side-wordmark': 'Side-Right',
 const VIEW_LABEL = { front: 'Front', back: 'Back', 'side-wordmark': 'Right side', 'side-sash': 'Left side' };
 const STYLES = Object.values(PRODUCTS).flatMap((p) => Object.values(CONCEPTS).map((c) => ({ p, c, code: `WFC-${CODE[p.key]}-${COL[c.key]}` })));
 const TEMPLATE = {
-  'fight-short': { name: 'NON VELCRO CURVED CUT', inseam: '7.5"' },
+  'fight-short': { name: 'NON VELCRO SHORTER CUT', inseam: '6"', change: 'add straight side slits' },
   compression: { name: 'FRONT BACK 2 SEAM SHORTER CUT', inseam: '7.4"' },
 };
 const PRODUCT_NAME = { 'fight-short': 'Fight short', compression: 'Compression short' };
@@ -59,7 +59,7 @@ for (const p of Object.values(PRODUCTS)) {
     await page.setContent(`<!doctype html><html><body style="margin:0">${p.fn(CONCEPTS.black, view)}</body></html>`);
     const { parts, pts } = await page.evaluate(() => {
       const parts = [...document.querySelectorAll('[data-part]')].map((el) => {
-        const r = el.getBoundingClientRect(), t = el.querySelector('text');
+        const r = el.getBoundingClientRect(), t = el.querySelector('text, [data-label]');
         const tr = t ? t.getBoundingClientRect() : null;
         return { part: el.dataset.part, x: r.x, y: r.y, w: r.width, h: r.height, tx: tr && tr.x + tr.width / 2, ty: tr && tr.y + tr.height / 2 };
       });
@@ -127,6 +127,25 @@ const b64 = (p) => `data:image/jpeg;base64,${fs.readFileSync(p).toString('base64
 const mock = (code, view) => b64(path.join(THUMB, `mock_${code}_${VIEW_NAME[view]}.jpg`));
 const prev = (code, view) => b64(path.join(THUMB, `prev_${code}_${VIEW_NAME[view]}.jpg`));
 
+// the supplier's 6" template sheet, and the straight-slit change drawn in the same line style
+const TEMPLATE_IMG = `data:image/jpeg;base64,${fs.readFileSync(path.join(ROOT, 'assets/src/supplier/template-fight-short-non-velcro-shorter-6in.jpg')).toString('base64')}`;
+const SLIT_DIAGRAM = (() => {
+  const ink = '#151515', R = WAR_RED, t = (x, y, txt, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || 'start'}" font-family="Inter" font-weight="${o.w || 700}" font-size="${o.s || 12}" fill="${o.c || ink}">${txt}</text>`;
+  return `<svg viewBox="0 0 300 250" style="width:100%;display:block">
+    <path d="M112,14 L100,108 L118,206 L282,218 L290,14" fill="#fff" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M112,14 L290,14" stroke="#bbb" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <path d="M100,108 L92,204 L118,206 Z" fill="#dcdcdc" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M100,108 L118,206" stroke="${ink}" stroke-width="2.4"/>
+    <g stroke="${ink}" stroke-width="1.4" stroke-dasharray="4 3" fill="none"><path d="M124,195 L280,206"/><path d="M107,116 L122,190"/></g>
+    <path d="M97,108 L112,109.2" stroke="${R}" stroke-width="5" stroke-linecap="round"/>
+    <g stroke="${R}" stroke-width="2.2"><path d="M70,108 L70,205 M62,108 L78,108 M62,205 L78,205"/></g>
+    ${t(58, 152, `${FS_SLIT_CM} cm`, { a: 'end', s: 15, w: 800, c: R })}${t(58, 168, `(${(FS_SLIT_CM / 2.54).toFixed(0)}")`, { a: 'end', s: 11, w: 700, c: R })}
+    ${t(122, 92, 'bar-tack', { s: 11, c: R })}<path d="M120,88 L110,102" stroke="${R}" stroke-width="1.4"/>
+    ${t(170, 186, 'hem', { s: 11, w: 600 })}
+    ${t(150, 240, 'square corner + straight slit', { a: 'middle', s: 12, w: 800, c: R })}
+    ${t(200, 60, 'leg panel', { a: 'middle', s: 11, w: 500, c: '#888' })}</svg>`;
+})();
+
 // ------------------------------------------------------------------ pages
 const CSS = `
   @page{size:297mm 210mm;margin:0}
@@ -161,7 +180,8 @@ const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
 // 1. order
 pages.push(pageHtml(`
   <h1>WAR FC fight shorts · order</h1>
-  <p class="lead">68 pairs, 4 styles. Built on your standard templates and size chart (no custom sizing), fully sublimated. Artwork is in the zip.</p>
+  <p class="lead">68 pairs, 4 styles. Built on your standard templates and size chart (no custom sizing), fully sublimated. Artwork is in the zip.
+    <b style="color:${WAR_RED}">Rev F: the fight shorts (WFC-FS) move to your NON VELCRO SHORTER CUT (6" inseam), with a straight side slit added. Replaces Rev E (7.5" curved cut). Compression shorts unchanged.</b></p>
   <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;margin-top:5mm">
     ${STYLES.map((s) => `<div style="border:1px solid #e2e2e0;border-radius:3px;padding:2mm">
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:1mm"><img src="${mock(s.code, 'front')}" style="width:100%;height:44mm;object-fit:contain"><img src="${mock(s.code, 'back')}" style="width:100%;height:44mm;object-fit:contain"></div>
@@ -169,7 +189,7 @@ pages.push(pageHtml(`
   </div>
   <table style="margin-top:6mm">
     <tr><th>Style</th><th>Template</th><th>Colourway</th>${SIZES.map((z) => `<th class="n">${z}</th>`).join('')}<th class="n">Total</th></tr>
-    ${STYLES.map((s) => `<tr><td style="font-weight:700">${s.code}</td><td>${TEMPLATE[s.p.key].name} (${TEMPLATE[s.p.key].inseam} inseam)</td><td>${s.c.label}</td>${SIZES.map((z) => `<td class="n">${PER_STYLE[z]}</td>`).join('')}<td class="n" style="font-weight:700">${sum(PER_STYLE)}</td></tr>`).join('')}
+    ${STYLES.map((s) => `<tr><td style="font-weight:700">${s.code}</td><td>${TEMPLATE[s.p.key].name} (${TEMPLATE[s.p.key].inseam} inseam)${TEMPLATE[s.p.key].change ? `, ${TEMPLATE[s.p.key].change}` : ''}</td><td>${s.c.label}</td>${SIZES.map((z) => `<td class="n">${PER_STYLE[z]}</td>`).join('')}<td class="n" style="font-weight:700">${sum(PER_STYLE)}</td></tr>`).join('')}
     <tr class="tot"><td colspan="3">Total</td>${SIZES.map((z) => `<td class="n">${PER_STYLE[z] * STYLES.length}</td>`).join('')}<td class="n">${sum(PER_STYLE) * STYLES.length}</td></tr>
   </table>`));
 
@@ -183,10 +203,10 @@ const cutPage = (cut) => {
     return `<div><div style="position:relative;height:62mm;aspect-ratio:${cr.w}/${cr.h};margin:0 auto"><img src="${prev(code, view)}" style="width:100%;height:100%;display:block">${pins}</div><div class="cap">${VIEW_LABEL[view]}</div></div>`;
   };
   const notes = fsCut
-    ? ['Template: NON VELCRO CURVED CUT, <b>7.5" inseam</b> (size M), finishing 2–3" above the knee. Standard fit, your size chart.',
+    ? ['Template: NON VELCRO SHORTER CUT, <b>6" inseam</b> (size M), square hem corners. Standard fit, your size chart. <b>Replaces the 7.5" curved cut in Rev E.</b>',
       '<b>Anti-slip waistband</b>: covered elastic, silicone gripper inside the band, internal drawcord. Keep the flat front panel. Print the band as artwork; where it gathers (sides, back) fit the print to your band strip so the crowns and CAGECRAFT read cleanly when worn.',
-      '<b>Small side splits</b>, about 3" (7.5 cm), on the outer seams.',
-      '<b>No J-stitch</b>: it would cut through the WAR crest.',
+      `<b>Change: add small side slits.</b> Your template has none. Open each outer side seam straight up from the hem for about ${FS_SLIT_CM} cm (${(FS_SLIT_CM / 2.54).toFixed(0)}"), keep the square corners, bar-tack the top of each slit.`,
+      '<b>No J-stitch</b> (as your template): it would cut through the WAR crest.',
       'Light 4-way stretch fabric for kicking. Crest crosses the CF seam: line the print up across it.',
       'Thread: black on BLK, white on WHT.']
     : ['Template: FRONT BACK 2 SEAM SHORTER CUT, 7.4" inseam. Standard fit, your size chart.',
@@ -194,13 +214,21 @@ const cutPage = (cut) => {
       'CAGECRAFT emblem printed on the band at front CF (no waist panel), wordmark at back CF.', 'Crest crosses both front panel seams: line the print up across them.', 'Hem bands printed with the leg artwork.', 'Thread: black on BLK, white on WHT.'];
   return pageHtml(`
     <h1>${PRODUCT_NAME[cut]} · ${STYLES.filter((s) => s.p.key === cut).map((s) => s.code).join(' / ')}</h1>
-    <p class="lead">Logo positions at size M (BLK shown; WHT is the same layout). Cyan lines are guides only.</p>
+    <p class="lead">Logo positions at size M${fsCut ? ' on your NON VELCRO SHORTER CUT (6"), drawn with the added side slits' : ''} (BLK shown; WHT is the same layout). Cyan lines are guides only${fsCut ? ' (dashed = CF seam and side slits)' : ''}.</p>
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin-top:3mm">${VIEWS.map(panel).join('')}</div>
-    <div style="display:grid;grid-template-columns:1fr 66mm;gap:7mm;margin-top:3mm">
+    <div style="display:grid;grid-template-columns:${fsCut ? '1fr 56mm 62mm' : '1fr 66mm'};gap:${fsCut ? 5 : 7}mm;margin-top:3mm">
       <table style="font-size:9px">
         <tr><th style="width:7mm">#</th><th style="width:40mm">Logo</th><th style="width:28mm">Size</th><th>Position</th></tr>
         ${rows.map((r) => `<tr><td><span class="num">${r.n}</span></td><td style="font-weight:700">${r.label}</td><td>${r.size}</td><td>${r.pos}</td></tr>`).join('')}
-      </table>
+      </table>${fsCut ? `
+      <div style="border:2px solid ${WAR_RED};border-radius:3px;padding:2.5mm 3mm;align-self:start">
+        <div style="font:900 10px/1 Inter;text-transform:uppercase;letter-spacing:.1em;color:${WAR_RED}">Change to your template</div>
+        <div style="display:grid;grid-template-columns:27mm 1fr;gap:2mm;margin-top:2mm;align-items:center">
+          <img src="${TEMPLATE_IMG}" style="width:100%;display:block">
+          <div style="font-size:8.5px;line-height:1.35"><b>Base:</b> your NON VELCRO SHORTER CUT, 6" inseam, square corners, no slits.</div>
+        </div>
+        <div style="margin-top:2mm">${SLIT_DIAGRAM}</div>
+        <div style="font-size:8.5px;color:${WAR_RED};font-weight:700;margin-top:1.5mm">Add: straight side slit, about ${FS_SLIT_CM} cm (${(FS_SLIT_CM / 2.54).toFixed(0)}"). Template has none.</div></div>` : ''}
       <div><h2 style="margin-top:0">Build</h2><ul style="font-size:9.5px">${notes.map((n) => `<li>${n}</li>`).join('')}</ul></div>
     </div>`);
 };
@@ -220,7 +248,7 @@ pages.push(pageHtml(`
     <div><h2>Before bulk</h2><ul>
       <li>Digital proof of the artwork on your pattern pieces, size M, for each style.</li>
       <li>Strike-off per colourway (BLK + WHT) for colour sign-off.</li>
-      <li>One sewn sample of each cut.</li></ul>
+      <li>One sewn sample of each cut. On the fight short, check the 6" inseam and the side slits.</li></ul>
       <h2>Print</h2><ul>
       <li>Print from the <b>_ART</b> files: 1:1 at size M, with bleed. Grade with your pattern for S, L and XL.</li>
       <li>Cyan lines in the _GUIDE files are guides only. Do not print them.</li>

@@ -24,9 +24,11 @@ const sashText = (x, y, size, fill) => `<path d="${SASH_TEXT.d}" fill="${fill}" 
 
 // ---------------------------------------------------------------------------- production build
 // BUILD.supplier = true puts the approved design on the supplier's templates (Dec 2026 order):
-//  - Fight Short: NON VELCRO CURVED CUT, 7.5" inseam (Rev E; Revs A-D used the 4.5" CURVED SHORTER CUT).
-//    The pitch was drawn on this cut, so the legs are unscaled; the side split is shortened to about 3"
-//    (client: "small cuts in the side, just a few inches"). No J-stitch faux fly.
+//  - Fight Short: NON VELCRO SHORTER CUT, 6" inseam (Rev F; Rev E used the 7.5" CURVED CUT, Revs A-D the
+//    4.5" CURVED SHORTER CUT). The pitch was drawn on the 7.5" curved cut, so the legs below the crotch
+//    are scaled to 80 %. Square hem corners; the template has no side splits, so a straight slit of about
+//    3" (7.5 cm) is added up each side seam (client: "small cuts in the side, just a few inches").
+//    No J-stitch faux fly.
 //  - Compression: FRONT BACK 2 SEAM SHORTER CUT, 7.4" inseam. The pitch drawing is about 8.6", so the
 //    legs below the crotch are scaled to 86 %. Curved front and back panel seams replace the
 //    centre-front and side flatlocks; the CAGECRAFT emblem is printed straight on the waistband.
@@ -38,7 +40,7 @@ export const PX_PER_CM = { 'fight-short': 22.5, compression: 24.7 };
 export const BLEED = 45; // px, about 2 cm
 export const GUIDE = '#00AEEF';
 // supplier legs: below the crotch line, y is scaled toward it (rise and waistband unchanged)
-export const LEGS = { 'fight-short': { crotch: 1432, k: 1 }, compression: { crotch: 1290, k: 7.4 / 8.6 } };
+export const LEGS = { 'fight-short': { crotch: 1432, k: 6 / 7.5 }, compression: { crotch: 1290, k: 7.4 / 8.6 } };
 const legY = (cut, y) => { const g = LEGS[cut]; return BUILD.supplier && y > g.crotch ? g.crotch + (y - g.crotch) * g.k : y; };
 const legD = (cut, d) => (BUILD.supplier ? d.replace(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g, (m, x, y) => `${x},${f(legY(cut, +y))}`) : d);
 const legHalf = (cut, half) => ({ start: half.start, segs: half.segs.map(([c, ...n]) => [c, ...n.map((v, i) => (i % 2 ? Math.round(legY(cut, v) * 10) / 10 : v))]) });
@@ -198,15 +200,15 @@ const MARKS = {
 // WAR owner's call); back: Your Automotive Centre, which keeps the right side too
 const MARKS_SUP = {
   'fight-short': {
-    'front-D': [['crest', 1000, 1000, 800], ['axStack', 700, 1700, 260]],
-    back: [['warWide', 1000, 905, 560], ['yac', 1300, 1736, 250]],
+    'front-D': [['crest', 1000, 1000, 800], ['axStack', 704, 1617, 260]],
+    back: [['warWide', 1000, 905, 560], ['yac', 1296, 1656, 250]],
   },
   compression: {
     'front-D': [['crest', 1000, 990, 560], ['axStack', 763, 1608, 230]],
     back: [['warWide', 1000, 885, 420], ['yac', 1237, 1626, 210]],
   },
 };
-export const STREAK_UP = { 'fight-short': 60, compression: 130 }; // supplier cuts: claw streaks raised (px)
+export const STREAK_UP = { 'fight-short': 105, compression: 130 }; // supplier cuts: claw streaks raised (px)
 const marksFor = (cut, view) => (BUILD.supplier && MARKS_SUP[cut][view]) || MARKS[cut][view];
 // white claw-streak origins on the front per option (null = none)
 const FRONT_STREAKS = {
@@ -286,13 +288,13 @@ const SASH = {
   'fight-short': { x0: 1080, y0: 1960, ang: -58, w: 112, mid: 525, font: 0.42, spear: 110 },
   compression: { x0: 1090, y0: 1850, ang: -72, w: 90, mid: 345, font: 0.42, spear: 96 },
 };
-export const SASH_UP = { 'fight-short': 0, compression: 70 }; // supplier cuts: sash raised (px) with the higher hem
+export const SASH_UP = { 'fight-short': 75, compression: 70 }; // supplier cuts: sash raised (px) with the higher hem
 function sash(c, cut, view) {
   const s = BUILD.supplier ? { ...SASH[cut], y0: SASH[cut].y0 - SASH_UP[cut] } : SASH[cut];
   const mir = view === 'back';
   const len = 1100, w = s.w, fs_ = w * s.font, textW = fs_ * 11.4; // measured in Chromium: Saira 900 italic, 0.12em tracking
   const sp = (x, dir) => `<path d="M${f(x)},0 L${f(x + dir * s.spear * 0.12)},${f(-w * 0.07)} L${f(x + dir * s.spear)},0 L${f(x + dir * s.spear * 0.12)},${f(w * 0.07)} Z" fill="${c.spear}"/>`;
-  const inner = `${sashText(s.mid, fs_ * 0.36, fs_, WHITE)}
+  const inner = `<g data-label="1">${sashText(s.mid, fs_ * 0.36, fs_, WHITE)}</g>
       ${sp(s.mid - textW / 2 - 18, -1)}${sp(s.mid + textW / 2 + 18, 1)}`;
   return `<g data-part="sash" transform="translate(${mir ? W - s.x0 : s.x0} ${s.y0}) rotate(${mir ? -180 - s.ang : s.ang})">
       <rect x="0" y="${-w / 2}" width="${len}" height="${w}" fill="${c.sash}"/>
@@ -362,15 +364,44 @@ const FS_HALF = {
   ],
 };
 const FS_SIL = symOutline(FS_HALF);
-// supplier 7.5" curved cut: split apex lowered along the outer edge to a ~3" (7.5 cm) split
-const FS_SPLIT_SUP = [424, 1649];
+// supplier 6" NON VELCRO SHORTER CUT: the side seam runs straight down to a square hem corner, with a
+// straight slit of FS_SLIT_CM added up the side seam. Drawn in pitch coordinates; legs scaled by legY().
+export const FS_SLIT_CM = 7.5;
+const FS_HALF_SUP = {
+  start: [1000, 640],
+  segs: [
+    ['Q', 760, 644, 520, 632],
+    ['C', 519, 690, 519, 750, 522, 792],
+    ['C', 500, 1050, 448, 1390, 414, 1828],   // side seam down to the square hem corner
+    ['L', 944, 1860],                         // straight hem
+    ['C', 962, 1700, 986, 1520, 1000, 1432],  // inseam up to the crotch
+  ],
+};
+// a cubic (monotonic in y) cut at a given y: the first part's control points, ending on that y
+function cubicToY(p0, p1, p2, p3, y) {
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const split = (t) => { const a = lerp(p0, p1, t), b = lerp(p1, p2, t), c = lerp(p2, p3, t), d = lerp(a, b, t), e = lerp(b, c, t); return [a, d, lerp(d, e, t)]; };
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (split(m)[2][1] < y) lo = m; else hi = m; }
+  return split((lo + hi) / 2).map((q) => q.map((v) => Math.round(v * 10) / 10));
+}
+function fsSupGeo() {
+  const half = legHalf('fight-short', FS_HALF_SUP);
+  const [, , out, hem] = half.segs;
+  const corner = [out[5], out[6]], hemEnd = [hem[1], hem[2]];
+  const hemY = (x) => corner[1] + ((x - corner[0]) * (hemEnd[1] - corner[1])) / (hemEnd[0] - corner[0]);
+  const [, , apex] = cubicToY([522, 792], [out[1], out[2]], [out[3], out[4]], corner, corner[1] - FS_SLIT_CM * PX_PER_CM['fight-short']);
+  const front = [corner[0] + 44, Math.round(hemY(corner[0] + 44) * 10) / 10];
+  return { sil: symOutline(half), corner, hemEnd, hemY, apex, front };
+}
 const FS_WB = symOutline({ start: [1000, 640], segs: [['Q', 760, 644, 520, 632], ['C', 519, 690, 519, 750, 522, 792], ['Q', 760, 802, 1000, 802]] });
 
 export function fightShort(c, view = 'front') {
   if (view.startsWith('side')) return sideView(c, 'fight-short', view);
   if (view === 'front') view = `front-${REC}`;
   const back = view === 'back';
-  const sil = symOutline(legHalf('fight-short', FS_HALF));
+  const G = BUILD.supplier ? fsSupGeo() : null;
+  const sil = G ? G.sil : symOutline(legHalf('fight-short', FS_HALF));
 
   const gathers = Array.from({ length: 26 }, (_, i) => {
     const x = 540 + i * 36 + ((i * 37) % 11);
@@ -388,11 +419,11 @@ export function fightShort(c, view = 'front') {
     both(crease, 'M640,890 C760,915 880,912 960,885', { w: 16, dark: 0.3, light: 0.05, blur: 10 }),
   ].join('');
 
-  const sp = BUILD.supplier ? FS_SPLIT_SUP : [432, 1604];
-  const split = fyD(`M${sp[0]},${sp[1]} L394,1818 L472,1832 Z`);
-  const frontEdge = fyD(`M${sp[0]},${sp[1]} L472,1832`);
-  const hemStitch = fyD('M478,1808 Q708,1822 936,1836');
-  const tabY = fy(sp[1] - 12);
+  // side opening: pitch = curved-cut split; supplier = straight slit up the side seam from the square corner
+  const split = G ? `M${G.apex} L${G.corner} L${G.front} Z` : fyD('M432,1604 L394,1818 L472,1832 Z');
+  const frontEdge = G ? `M${G.apex} L${G.front}` : fyD('M432,1604 L472,1832');
+  const hemStitch = G ? `M${f(G.front[0] + 8)},${f(G.hemY(G.front[0] + 8) - 22)} L936,${f(G.hemY(936) - 22)}` : fyD('M478,1808 Q708,1822 936,1836');
+  const [tabX, tabY] = G ? [G.apex[0] - 6, G.apex[1] - 12] : [420, fy(1592)];
 
   const band = back
     ? `${tag('crownBand', crownBand(536, 820, 716, 34))}${tag('crownBand', crownBand(1180, 1464, 716, 34))}${tag('ccWord', place(cagecraftLogo(WHITE), 1000, 716, 320))}`
@@ -402,7 +433,8 @@ export function fightShort(c, view = 'front') {
     const wbSeam = 'M522,794 Q760,804 1000,804 Q1240,804 1478,794';
     const guides = `<path d="${sil}"/><path d="${wbSeam}"/>
       <path d="M1000,804 L1000,${LEGS['fight-short'].crotch}" stroke-dasharray="14 10"/>
-      <path d="${split}" stroke-dasharray="14 10"/><path d="${mirrorD(split)}" stroke-dasharray="14 10"/>
+      ${G ? both((d) => `<path d="${d}" stroke-dasharray="14 10"/>`, `M${G.apex} L${G.corner}`) + both((d) => `<path d="${d}"/>`, `M${G.apex[0] - 6},${G.apex[1]} L${G.apex[0] + 40},${G.apex[1]}`)
+        : `<path d="${split}" stroke-dasharray="14 10"/><path d="${mirrorD(split)}" stroke-dasharray="14 10"/>`}
       ${back ? '' : '<rect x="862" y="632" width="276" height="168" stroke-dasharray="6 6"/>'}`;
     return printFrame(`${art(c, 'fight-short', view)}${sash(c, 'fight-short', view)}${marks(c, 'fight-short', view)}`,
       band, sil, wbBleedPath(522, 1478, 632, 794, 'Q1240,804 1000,804 Q760,804 522,794'), guides, FONT_CSS);
@@ -429,8 +461,8 @@ export function fightShort(c, view = 'front') {
     <path d="${frontEdge}" stroke="#000" stroke-width="14" opacity="${c.light ? 0.18 : 0.5}" filter="url(#b6)" transform="translate(4 0)"/>
     <path d="${frontEdge}" stroke="${c.light ? '#8c8c8a' : '#000'}" stroke-width="3"/><path d="${mirrorD(frontEdge)}" stroke="${c.light ? '#8c8c8a' : '#000'}" stroke-width="3"/>
     <path d="${mirrorD(frontEdge)}" stroke="#000" stroke-width="14" opacity="${c.light ? 0.18 : 0.5}" filter="url(#b6)" transform="translate(-4 0)"/>
-    <rect x="420" y="${f(tabY)}" width="26" height="10" rx="3" fill="#2e2e2e" transform="rotate(10 433 ${f(tabY + 5)})"/>
-    <rect x="1554" y="${f(tabY)}" width="26" height="10" rx="3" fill="#2e2e2e" transform="rotate(-10 1567 ${f(tabY + 5)})"/>
+    <rect x="${f(tabX)}" y="${f(tabY)}" width="26" height="10" rx="3" fill="#2e2e2e" transform="rotate(10 ${f(tabX + 13)} ${f(tabY + 5)})"/>
+    <rect x="${f(W - tabX - 26)}" y="${f(tabY)}" width="26" height="10" rx="3" fill="#2e2e2e" transform="rotate(-10 ${f(W - tabX - 13)} ${f(tabY + 5)})"/>
     ${both(stitch, hemStitch, { color: c.stitch })}
   </g>`;
   return frame(inner, sil, `${FONT_CSS}<clipPath id="wb"><path d="${FS_WB}"/></clipPath>`);
@@ -567,10 +599,14 @@ const SIDE = {
   },
 };
 
-// supplier cuts: the fight short keeps the pitch side logos with a ~3" split; the compression logos are
-// shortened and centred higher so they clear its higher hem band
+// supplier cuts: the fight short's side seam ends in a straight ~3" slit (drawn just open) on the shorter
+// 6" leg (pitch y 1640 -> 1600 after scaling, 7.5 cm above the hem); the hem stitch stops either side of
+// it. The compression logos are shortened and centred higher so they clear its higher hem band
 const SIDE_SUP = {
-  'fight-short': { seam: 'M1012,812 C1022,1000 1030,1300 1035,1640 L1036,1685', split: 'M1036,1685 L980,1854 L1092,1850 Z' },
+  'fight-short': {
+    seam: 'M1012,812 C1022,1000 1030,1300 1035,1640', split: 'M1035,1640 L1016,1857 L1054,1856 Z',
+    hemStitch: ['M676,1826 Q850,1840 1006,1842', 'M1064,1841 Q1230,1834 1396,1810'],
+  },
   compression: { word: [1012, 1250, 640], yac: [1020, 1250, 540] },
 };
 function sideView(c, cut, view) {
@@ -641,7 +677,7 @@ function sideView(c, cut, view) {
        ${stitch(M(g.seam), { color: c.stitch, op: 0.6 })}
        <path d="${M(g.split)}" fill="${c.splitFill}"/>
        <path d="${M(g.split)}" fill="none" stroke="${c.light ? '#8c8c8a' : '#000'}" stroke-width="3"/>
-       ${stitch(M(g.hemStitch), { color: c.stitch })}`;
+       ${[].concat(g.hemStitch).map((d) => stitch(M(d), { color: c.stitch })).join('')}`;
 
   const inner = `
   <g clip-path="url(#sil)">

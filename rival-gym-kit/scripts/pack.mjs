@@ -41,14 +41,14 @@ const zipUp = (top) => {
   for (const s of FW_STYLES) for (const v of ['Front', 'Back']) jpg(path.join(PROD, 'mockups', `${s.code}_${v}.png`), path.join(D, '03_Mockups', `${s.code}_${v}.jpg`));
   const [rg, ms] = FW_STYLES;
   fs.writeFileSync(path.join(D, 'README.txt'), `RIVAL GYM FIGHTWEAR - PRODUCTION FILES
-Order ref ${REF_FW} (Rev ${REV}, ${DATE}) - prepared by CAGECRAFT Fightwear
+Order ref ${REF_FW} (Rev ${REV.fw}, ${DATE}) - prepared by CAGECRAFT Fightwear
 ${rg.qty + ms.qty} pieces, full sublimation, on your standard templates and size charts (no custom sizing).
 Order form (sizes, quantities) and full specification are in the tech pack PDF.
 
 STYLES
   ${rg.code}  Rashguard   your standard short-sleeve rashguard (our Legacy rashguard)   ${rg.qty} pcs
               ${sizeLine(rg)}
-  ${ms.code}  MMA shorts  NON VELCRO CURVED SHORTER CUT (4.5" inseam), STRAIGHT side slits  ${ms.qty} pcs
+  ${ms.code}  MMA shorts  NON VELCRO SHORTER CUT (6" inseam), ADD straight side slits  ${ms.qty} pcs
               ${sizeLine(ms)}
 
 FOLDERS
@@ -74,9 +74,9 @@ IMPORTANT
   - CYAN LINES ARE GUIDES ONLY. DO NOT PRINT THEM. Produce from the _ART files.
   - Artwork is drawn at size M. Grade it with your pattern for XS-3XL and keep logos on their
     landmarks (CF / CB, neck seam, waistband seam). Positions in cm are in the tech pack.
-  - MMA shorts: 4.5" inseam (the 7.5" is too long for this order). CHANGE TO THE TEMPLATE: straight side
-    slits instead of the curved cut - square hem corners, a straight slit of about ${SLIT_CM} cm up each side
-    seam (finished like your NON VELCRO STRAIGHT CUT), bar-tack at the top. Waistband solid black, no
+  - MMA shorts: NON VELCRO SHORTER CUT, 6" inseam (Rev B: replaces the 4.5" curved cut in Rev A).
+    CHANGE TO THE TEMPLATE: add a straight side slit - keep the square hem corners and open each side
+    seam about ${SLIT_CM} cm up from the hem (finished like your NON VELCRO STRAIGHT CUT), bar-tack at the top. Waistband solid black, no
     print. No J-stitch (it would stitch through the RIVAL oval). The oval crosses the CF seam: line it
     up within 3 mm.
   - Rashguard: 85% polyester / 15% spandex like our Legacy, mesh underarm panels and sleeves plain black,
@@ -97,7 +97,7 @@ IMPORTANT
   for (const v of ['Front', 'Back']) jpg(path.join(PROD, 'mockups', `${TEE_STYLE.code}_${v}.png`), path.join(D, '02_Mockups', `${TEE_STYLE.code}_${v}.jpg`));
   const fr = TEE_SIZES.front, bk = TEE_SIZES.back;
   fs.writeFileSync(path.join(D, 'README.txt'), `RIVAL GYM TRAINING TEE - PRODUCTION FILES
-Order ref ${REF_TEE} (Rev ${REV}, ${DATE}) - prepared by CAGECRAFT Fightwear
+Order ref ${REF_TEE} (Rev ${REV.tee}, ${DATE}) - prepared by CAGECRAFT Fightwear
 ${TEE_STYLE.qty} black training tees, white print front chest + back neck.
   ${TEE_STYLE.code}  ${sizeLine(TEE_STYLE)}
 Order form and print positions are in the tech pack PDF. Please fill in and return the

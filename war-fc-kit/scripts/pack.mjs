@@ -102,13 +102,14 @@ for f in sorted(os.listdir(src)):
         Image.open(os.path.join(src, f)).convert('RGB').save(os.path.join(out, f[:-4] + '.jpg'), quality=90)
 `, path.join(PROD, 'mockups'), path.join(D, '03_Mockups')]);
 fs.writeFileSync(path.join(D, 'README.txt'), `WAR FC OFFICIAL FIGHT SHORTS - PRODUCTION FILES
-Order ref ${REF} (Rev E) - prepared by CAGECRAFT Fightwear
-Re-issued 17 December 2026 with all print artwork as full vector. Design unchanged from Rev E.
+Order ref ${REF} (Rev F, 18 December 2026) - prepared by CAGECRAFT Fightwear
+Rev F: the fight shorts move to your NON VELCRO SHORTER CUT (6" inseam) with straight side slits
+added; replaces Rev E (7.5" curved cut). Compression shorts unchanged. All print artwork is full vector.
 68 pairs: 4 styles x 17 (S 3, M 8, L 4, XL 2 each). Full specification in the tech pack.
 
 STYLES
-  WFC-FS-BLK  Fight short, Black Corner        NON VELCRO CURVED CUT (7.5" inseam)
-  WFC-FS-WHT  Fight short, White Corner        NON VELCRO CURVED CUT (7.5" inseam)
+  WFC-FS-BLK  Fight short, Black Corner        NON VELCRO SHORTER CUT (6" inseam), add side slits
+  WFC-FS-WHT  Fight short, White Corner        NON VELCRO SHORTER CUT (6" inseam), add side slits
   WFC-CP-BLK  Compression short, Black Corner  FRONT BACK 2 SEAM SHORTER CUT (7.4" inseam)
   WFC-CP-WHT  Compression short, White Corner  FRONT BACK 2 SEAM SHORTER CUT (7.4" inseam)
 
@@ -139,8 +140,9 @@ IMPORTANT
   - CYAN LINES ARE GUIDES ONLY. DO NOT PRINT THEM. Produce from the _ART files.
   - Artwork is drawn at size M. Grade it with your pattern for S, L and XL and keep logos on
     their landmarks (CF, waistband seam, side seam). Positions in cm are in the tech pack.
-  - Fight short: 7.5" inseam (size M), finishing 2-3" above the knee. Anti-slip waistband
-    (silicone gripper inside the band + internal drawcord), small side splits of about 3" (7.5 cm),
+  - Fight short: NON VELCRO SHORTER CUT, 6" inseam (size M), square hem corners. CHANGE TO THE
+    TEMPLATE: add a straight side slit - open each outer side seam about 3" (7.5 cm) up from the hem,
+    bar-tack at the top. Anti-slip waistband (silicone gripper inside the band + internal drawcord),
     light 4-way stretch fabric. No J-stitch (it would cut through the WAR crest).
     The band gathers at the sides and back: fit the band print to your band strip so the crowns
     and CAGECRAFT read cleanly when worn.
