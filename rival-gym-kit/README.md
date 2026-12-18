@@ -51,4 +51,29 @@ node scripts/boards.mjs
 node scripts/artwork.mjs
 ```
 
-Next: Rival Gym confirm A or B.2 plus sizes and quantities, then invoice.
+## Production (Dec 2026 order, invoice CC2026032 confirmed)
+Rival confirmed the invoice and its size breakdown (`scripts/order.mjs`): rashguard and MMA shorts in Idea A (51 each),
+training tee in Idea B.2 (100). Two suppliers, so two packs, each opening with an order form the supplier fills in
+(price, fabric, lead time, ship date). No prices, costs or client contacts in either.
+
+- **Fightwear** (`RVL-2026-12-FW`, full sublimation): `out/production/Rival-Gym-Fightwear_Order-Form-Tech-Pack.pdf` (4 pages) and
+  `out/production/Rival-Gym-Fightwear_Production-Files_RVL-2026-12-FW.zip` (print artwork per view, logos, hem pattern strips, mockups, README).
+  - `RVL-RG-BLK` rashguard on the supplier's standard short-sleeve template (our Legacy rashguard), drawn to the Legacy chart
+    (M 45.5 cm half-chest, 69.5 cm body length; the pitch drawing was long, so the body below the sleeves is shortened).
+  - `RVL-MS-BLK` MMA shorts on the NON VELCRO CURVED SHORTER CUT, **4.5" inseam** (7.5" was too long), with **straight side
+    slits** (about 4 cm, square corners) instead of the curved cut. Plain black waistband, no J-stitch (it would cross the oval).
+- **Training tee** (`RVL-2026-12-TEE`, white print on a black blank): `out/production/Rival-Gym-Training-Tee_Order-Form-Tech-Pack.pdf` (2 pages)
+  and `out/production/Rival-Gym-Training-Tee_Production-Files_RVL-2026-12-TEE.zip`. Front chest oval 30 cm wide, 8 cm below the neck seam;
+  back-neck lockup 11.5 cm wide, 4 cm below the back neck seam; one size for XS–3XL.
+
+Every print file is pure vector (no images, no fonts): the bleed is a `clipPath` on an offset outline (`scripts/bleed_offset.py`),
+and the hem pattern fades through an opaque gradient instead of a mask.
+
+```bash
+cd rival-gym-kit
+pip install shapely svg.path   # bleed offsets
+node scripts/production.mjs    # supplier mockups, print views (ART / GUIDE / preview), measurements
+node scripts/logos.mjs         # logos, hem pattern strips, tee print files at actual size
+node scripts/techpack.mjs      # the two order form + tech pack PDFs
+node scripts/pack.mjs          # the two supplier zips
+```

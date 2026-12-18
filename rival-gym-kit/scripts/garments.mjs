@@ -2,6 +2,9 @@
 // black rashguard (raglan, mesh side panels), training tee (set-in sleeve),
 // mid-length MMA shorts (single layer, side slits). Print is drawn under a
 // fold/shading pass so graphics sit in the fabric.
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { emblem, topsLockup, shortsLockup } from './emblem.mjs';
 import { patternPath } from './pattern.mjs';
 
@@ -10,6 +13,76 @@ export const RENDER = { transparent: false }; // true -> garment + shadow only (
 const FABRIC = '#171717';
 
 const f = (n) => (typeof n === 'number' ? n.toFixed(1) : n);
+
+// --- production build (Dec 2026 order, CC2026032) ---------------------------
+// BUILD.supplier = true draws the confirmed Idea A kit on the fightwear supplier's templates:
+//  - MMA shorts: NON VELCRO CURVED SHORTER CUT, 4.5" inseam, with STRAIGHT side slits (about 4 cm) in place
+//    of the curved corners. The pitch was drawn on the 7.5" curved cut, so everything below the crotch is
+//    scaled to 60 % (same rise, waistband and oval). No J-stitch: it would stitch through the oval.
+//  - Rashguard: their standard short-sleeve template (our Legacy rashguard), on the Legacy size chart
+//    (M: 45.5 cm half-chest, 69.5 cm body length). The pitch drawing is long for its width, so the body
+//    below the sleeves is shortened to the chart; the hem pattern is drawn a little finer to suit.
+// BUILD.print = true renders print layers only (fabric, hem pattern, logos; no shading or stitching),
+// clipped to the outline grown by the bleed, with the outline and seams as a cyan guide layer.
+export const BUILD = { supplier: false, print: false };
+export const PX_PER_CM = { shorts: 418 / 19.05, rashguard: 752 / 45.5 }; // 7.5" pitch inseam = 418 px; chest 752 px
+export const BLEED = { shorts: 44, rashguard: 33 }; // px, 2 cm
+export const GUIDE = '#00AEEF';
+export const SLIT_CM = 4;
+export const SH_LEG = { crotch: 1432, k: 4.5 / 7.5 };
+export const RG_BODY = { y0: 1120, hem: 1889, hps: 561, len: 69.5 };
+const shY = (y) => (BUILD.supplier && y > SH_LEG.crotch ? SH_LEG.crotch + (y - SH_LEG.crotch) * SH_LEG.k : y);
+const rgK = (RG_BODY.hps + RG_BODY.len * PX_PER_CM.rashguard - RG_BODY.y0) / (RG_BODY.hem - RG_BODY.y0);
+export const rgY = (y) => (BUILD.supplier && y > RG_BODY.y0 ? RG_BODY.y0 + (y - RG_BODY.y0) * rgK : y);
+export { shY };
+// apply a y-map to every x,y pair of an absolute path / to a half outline
+const mapD = (fy, d) => d.replace(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g, (m, x, y) => `${x},${f(fy(+y))}`);
+const r1 = (v) => Math.round(v * 10) / 10;
+const mapHalf = (fy, half) => ({
+  start: [half.start[0], r1(fy(half.start[1]))],
+  segs: half.segs.map(([c, ...n]) => (c === 'A' ? [c, ...n.slice(0, 6), r1(fy(n[6]))] : [c, ...n.map((v, i) => (i % 2 ? r1(fy(v)) : v))])),
+});
+// data-part tags let the tech pack measure each print placement from the rendered artwork
+const tag = (part, svg) => `<g data-part="${part}">${svg}</g>`;
+// opaque fade (pattern colour into the fabric colour) for print: the same look as the mask, but pure vector
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => '#' + hex(a).map((v, i) => Math.round(hex(b)[i] + (v - hex(b)[i]) * t).toString(16).padStart(2, '0')).join('');
+const FADE = [[0, 1], [0.3, 0.92], [0.6, 0.5], [0.84, 0.13], [1, 0]];
+const SFADE = [[0, 1], [0.28, 0.92], [0.56, 0.5], [0.8, 0.13], [1, 0]]; // shorts
+function fadeGrad(id, h, colour, stops = FADE) {
+  return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${f(h)}" x2="0" y2="0">
+    ${stops.map(([o, a]) => `<stop offset="${o}" stop-color="${mix(colour, FABRIC, a)}"/>`).join('')}</linearGradient>`;
+}
+// print-file frame: art clipped to the outline grown by the bleed (a real offset path, scripts/bleed_offset.py,
+// not an SVG mask: Chromium writes masked content to PDF as a bitmap), cyan guides on top
+const BLEED_CACHE = new Map();
+function bleedPath(sil, r) {
+  const key = `${r}|${sil}`;
+  if (!BLEED_CACHE.has(key)) {
+    const py = path.join(path.dirname(fileURLToPath(import.meta.url)), 'bleed_offset.py');
+    BLEED_CACHE.set(key, execFileSync('python3', ['-I', py], { input: JSON.stringify({ d: sil, r }), encoding: 'utf8' }));
+  }
+  return BLEED_CACHE.get(key);
+}
+function printFrame(body, sil, bleed, guides, extraDefs = '') {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <defs>${extraDefs}<clipPath id="bleed"><path d="${bleedPath(sil, bleed)}"/></clipPath></defs>
+  <rect width="${W}" height="${H}" fill="#fff"/>
+  <g clip-path="url(#bleed)">${body}</g>
+  <g fill="none" stroke="${GUIDE}" stroke-width="3" id="guides">${guides}</g>
+  </svg>`;
+}
+// a cubic (monotonic in y) cut at a given y: returns the first part's control points, ending on that y
+function cubicToY(p0, p1, p2, p3, y) {
+  const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const split = (t) => {
+    const a = lerp(p0, p1, t), b = lerp(p1, p2, t), c = lerp(p2, p3, t), d = lerp(a, b, t), e = lerp(b, c, t);
+    return [a, d, lerp(d, e, t)];
+  };
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (split(m)[2][1] < y) lo = m; else hi = m; }
+  return split((lo + hi) / 2).map((q) => q.map(r1));
+}
 
 // --- shared defs -----------------------------------------------------------
 const FULL = `filterUnits="userSpaceOnUse" x="-200" y="-200" width="${W + 400}" height="${H + 400}"`;
@@ -172,25 +245,40 @@ const RASH_HALF = {
 const RASH_SIL = symOutline(RASH_HALF);
 
 export function rashguard(idea, view = 'front') {
-  const sil = RASH_SIL;
+  const sup = BUILD.supplier, Y = (y) => rgY(y), D = (d) => (sup ? mapD(rgY, d) : d);
+  const sil = sup ? symOutline(mapHalf(rgY, RASH_HALF)) : RASH_SIL;
   const back = view === 'back';
   const rag = back ? 'M868,588 C800,710 690,900 624,1024' : 'M862,570 C800,710 690,900 624,1024';
-  const meshSeam = 'M630,1040 C692,1110 718,1200 714,1268 C710,1316 690,1338 642,1350';
-  const mesh = meshSeam + ' C642,1250 636,1140 630,1040 Z';
+  const meshSeam = D('M630,1040 C692,1110 718,1200 714,1268 C710,1316 690,1338 642,1350');
+  const mesh = meshSeam + ` C642,${f(Y(1250))} 636,${f(Y(1140))} 630,1040 Z`;
   const sleeve = 'M853,561 C730,596 572,660 458,738 C432,850 410,960 396,1052 Q500,1088 604,1112 L624,1024 C690,900 800,710 862,570 Z';
 
-  const pY = 1346, pH = 1874 - pY, unit = 17;
+  // hem pattern: the supplier body is shorter, so the lanes are a little finer (15 px) and the motif a
+  // little flatter, keeping roughly the pitch proportions
+  const pY = Y(1346), pH = Y(1874) - pY, unit = sup ? 15 : 17;
   const pat = patternPath({ width: 780, height: pH, unit, cx: 390, vStretch: pH / (31 * unit) });
+  const logo = back ? tag('lockup', placeLockup(topsLockup(idea), 1000, 612, 0.19)) : tag('oval', placeEmblem(idea, 1010, 878, 0.47));
+
+  if (BUILD.print) {
+    const body = `<rect width="${W}" height="${H}" fill="${FABRIC}"/>
+      <g data-part="pattern" transform="translate(610 ${f(pY)})"><path d="${pat}" fill="none" stroke="url(#rgrad)" stroke-width="${f(unit * 0.3)}"/></g>
+      ${logo}`;
+    const neck = back ? 'M853,585 A170,78 0 0 1 1147,585' : 'M830,600 A170,78 0 1 0 1170,600 A170,78 0 1 0 830,600';
+    const guides = `<path d="${sil}"/><path d="${neck}"/>
+      <path d="${rag}"/><path d="${mirrorD(rag)}"/>
+      <path d="${meshSeam}" stroke-dasharray="14 10"/><path d="${mirrorD(meshSeam)}" stroke-dasharray="14 10"/>`;
+    return printFrame(body, sil, BLEED.rashguard, guides, fadeGrad('rgrad', pH, idea.pattern));
+  }
 
   const folds = [
     glow(860, 1010, 150, 300, 0.07, 70, -6), glow(1140, 1010, 150, 300, 0.07, 70, 6),
-    glow(1000, 1620, 300, 220, 0.04, 70),
+    glow(1000, Y(1620), 300, 220, 0.04, 70),
     glow(540, 830, 70, 170, 0.07, 40, 28), glow(1460, 830, 70, 170, 0.07, 40, -28),
-    fold('M1000,700 L1000,1870', { color: '#000', op: 0.22, w: 60, blur: 40 }),
-    both(crease, 'M664,1060 C740,1100 800,1160 836,1230', { dy: -10, dx: 6 }),
-    both(crease, 'M676,1180 C730,1215 765,1260 785,1310', { w: 10, dark: 0.4 }),
-    crease('M720,1550 C840,1575 980,1560 1100,1580 C1180,1594 1240,1584 1290,1572', { w: 18, dark: 0.45, light: 0.05, blur: 10 }),
-    crease('M700,1770 C820,1758 960,1780 1080,1766 C1180,1756 1250,1770 1300,1764', { w: 14, dark: 0.35, light: 0.04, blur: 10 }),
+    fold(D('M1000,700 L1000,1870'), { color: '#000', op: 0.22, w: 60, blur: 40 }),
+    both(crease, D('M664,1060 C740,1100 800,1160 836,1230'), { dy: -10, dx: 6 }),
+    both(crease, D('M676,1180 C730,1215 765,1260 785,1310'), { w: 10, dark: 0.4 }),
+    crease(D('M720,1550 C840,1575 980,1560 1100,1580 C1180,1594 1240,1584 1290,1572'), { w: 18, dark: 0.45, light: 0.05, blur: 10 }),
+    crease(D('M700,1770 C820,1758 960,1780 1080,1766 C1180,1756 1250,1770 1300,1764'), { w: 14, dark: 0.35, light: 0.04, blur: 10 }),
     both(crease, 'M430,1036 C500,1060 560,1082 600,1094', { w: 12, dark: 0.45, light: 0.05 }),
     both(crease, 'M500,790 C520,870 528,950 530,1010', { w: 12, dark: 0.35, light: 0.05, dx: 8, dy: 0 }),
   ].join('');
@@ -211,18 +299,18 @@ export function rashguard(idea, view = 'front') {
     <rect width="${W}" height="${H}" fill="${FABRIC}"/>
     <path d="${sleeve}" fill="#151515"/><path d="${mirrorD(sleeve)}" fill="#151515"/>
     <path d="${mesh}" fill="url(#mesh)"/><path d="${mirrorD(mesh)}" fill="url(#mesh)"/>
-    <g transform="translate(610 ${pY})">
+    <g transform="translate(610 ${f(pY)})">
       <path d="${pat}" fill="none" stroke="${idea.pattern}" stroke-width="${f(unit * 0.3)}" mask="url(#rfade)"/>
     </g>
-    ${back ? placeLockup(topsLockup(idea), 1000, 612, 0.19) : placeEmblem(idea, 1010, 878, 0.47)}
+    ${logo}
   </g>
   ${shadingPass(sil, { folds })}
   <g clip-path="url(#sil)">
     ${flatlock(rag)}${flatlock(mirrorD(rag))}
     ${flatlock(meshSeam, 6)}${flatlock(mirrorD(meshSeam), 6)}
     ${both(stitch, 'M400,1030 Q500,1066 606,1090')}
-    ${stitch('M640,1864 Q819,1876 1000,1877 Q1181,1876 1360,1864')}
-    ${stitch('M640,1874 Q819,1886 1000,1887 Q1181,1886 1360,1874', { op: 0.7 })}
+    ${stitch(D('M640,1864 Q819,1876 1000,1877 Q1181,1876 1360,1864'))}
+    ${stitch(D('M640,1874 Q819,1886 1000,1887 Q1181,1886 1360,1874'), { op: 0.7 })}
   </g>
   ${back ? backNeckBand({ cy: 600, rx: 170, ry: 78, x0: 853, y0: 561, band: 24 }) : collar}`;
   return frame(inner, sil, fadeMask('rfade', -10, 800, pH));
@@ -289,7 +377,7 @@ export function tee(idea, view = 'front') {
   const inner = `
   <g clip-path="url(#sil)">
     <rect width="${W}" height="${H}" fill="#181818"/>
-    ${back ? placeLockup(topsLockup(idea), 1000, 620, 0.19) : placeEmblem(idea, 1012, 930, 0.5)}
+    ${back ? tag('lockup', placeLockup(topsLockup(idea), 1000, 620, 0.19)) : tag('oval', placeEmblem(idea, 1012, 930, 0.5))}
   </g>
   ${shadingPass(sil, { folds, grain: 'weave', grainOp: 0.07 })}
   <g clip-path="url(#sil)">
@@ -323,14 +411,78 @@ const SH_HALF = {
 const SH_SIL = symOutline(SH_HALF);
 const SH_WB = symOutline({ start: [1000, 652], segs: [['Q', 760, 654, 526, 642], ['C', 524, 700, 524, 760, 526, 806], ['Q', 760, 814, 1000, 814]] });
 
+// supplier cut: NON VELCRO CURVED SHORTER CUT (4.5"), with straight side slits in place of the curved
+// corners (square hem corners). Drawn in pitch coordinates; the legs are scaled by shY().
+const SH_HALF_SUP = {
+  start: [1000, 652],
+  segs: [
+    ['Q', 760, 654, 526, 642],                // waistband top edge
+    ['C', 524, 700, 524, 760, 526, 806],      // waistband side
+    ['C', 500, 1100, 440, 1470, 408, 1800],   // outer leg (side seam) down to a square hem corner
+    ['L', 946, 1850],                         // straight hem
+    ['C', 962, 1700, 986, 1520, 1000, 1432],  // inseam up to crotch
+  ],
+};
+export const SH_WB_SEAM = 'M526,808 Q760,816 1000,816 Q1240,816 1474,808';
+
+export function shortsGeo() {
+  if (!BUILD.supplier) {
+    return {
+      sil: SH_SIL, pivot: [524, 1774], pTop: 1170, ang: (Math.atan2(1850 - 1804, 946 - 524) * 180) / Math.PI,
+      legL: 'M1000,812 L526,812 C500,1100 444,1440 416,1672 C410,1738 444,1790 524,1804 Q740,1824 946,1850 C962,1700 986,1520 1000,1432 Z',
+    };
+  }
+  const half = mapHalf(shY, SH_HALF_SUP);
+  const [, , out, hem, ins] = half.segs;
+  const corner = [out[5], out[6]], hemEnd = [hem[1], hem[2]];
+  const slope = (hemEnd[1] - corner[1]) / (hemEnd[0] - corner[0]);
+  const hemY = (x) => corner[1] + (x - corner[0]) * slope;
+  const [c1, c2, apex] = cubicToY([526, 806], [out[1], out[2]], [out[3], out[4]], corner, corner[1] - SLIT_CM * PX_PER_CM.shorts);
+  const front = [corner[0] + 40, r1(hemY(corner[0] + 40))];
+  // mockup outline: the slit drawn open as a small V at the side hem; print outline: the full panel
+  const notched = { start: half.start, segs: [half.segs[0], half.segs[1], ['C', ...c1, ...c2, ...apex], ['L', ...front], hem, ins] };
+  return {
+    sil: BUILD.print ? symOutline(half) : symOutline(notched), pivot: [corner[0], corner[1] - 34], pTop: 1145, ang: (Math.atan2(hemEnd[1] - corner[1], hemEnd[0] - corner[0]) * 180) / Math.PI,
+    legL: `M1000,812 L526,812 C${out[1]},${out[2]} ${out[3]},${out[4]} ${corner} L${hemEnd} C${ins.slice(1, 3)} ${ins.slice(3, 5)} ${ins.slice(5)} Z`,
+    corner, hemEnd, hemY, apex, front,
+  };
+}
+
 export function shorts(idea, view = 'front') {
-  const sil = SH_SIL;
+  const sup = BUILD.supplier, D = (d) => (sup ? mapD(shY, d) : d);
+  const g = shortsGeo(), sil = g.sil;
   const back = view === 'back';
   const unit = 17;
-  const pivot = [524, 1774], pTop = 1170, legH = pivot[1] - pTop, lead = 220;
-  const ang = (Math.atan2(1850 - 1804, 946 - 524) * 180) / Math.PI;
-  const pat = patternPath({ width: 900, height: legH, unit, cx: lead + 440 - 5 * unit, vStretch: legH / (31 * unit) });
-  const legL = 'M1000,812 L526,812 C500,1100 444,1440 416,1672 C410,1738 444,1790 524,1804 Q740,1824 946,1850 C962,1700 986,1520 1000,1432 Z';
+  const { pivot, pTop, ang, legL } = g, legH = pivot[1] - pTop, lead = 220;
+  // motif phase kept at the pitch's absolute x (first motif centre at x = 879)
+  const pat = patternPath({ width: 900, height: legH, unit, cx: lead + 879 - pivot[0], vStretch: legH / (31 * unit) });
+  const logo = back ? tag('lockup', placeLockup(shortsLockup(idea, 500), 1000, 884, 1)) : tag('oval', placeEmblem(idea, 1012, 1088, 0.72));
+  const clipL = (x) => `<g clip-path="url(#legL)">${x}</g>`, clipR = (x) => `<g clip-path="url(#legR)">${x}</g>`;
+  const legPat = (stroke, extra = '', wrapL = clipL, wrapR = clipR) =>
+    wrapL(`<g transform="translate(${f(pivot[0] - lead)} ${f(pivot[1] - legH)}) rotate(${f(ang)} ${lead} ${f(legH)})">
+      <path d="${pat}" fill="none" stroke="${stroke}" stroke-width="${f(unit * 0.3)}"${extra}/></g>`) +
+    wrapR(`<g transform="translate(${f(W - pivot[0] + lead)} ${f(pivot[1] - legH)}) scale(-1 1) rotate(${f(ang)} ${lead} ${f(legH)})">
+      <path d="${pat}" fill="none" stroke="${stroke}" stroke-width="${f(unit * 0.3)}"${extra}/></g>`);
+  // print guide for the slit: the opening line plus a tick across the side seam at the top of the slit
+  const slitGuide = sup ? `M${f(g.apex[0] + 7)},${f(g.apex[1])} L${f(g.corner[0] + 7)},${f(g.corner[1] - 3)} M${f(g.apex[0] - 22)},${f(g.apex[1])} L${f(g.apex[0] + 26)},${f(g.apex[1])}` : '';
+
+  if (BUILD.print) {
+    // leg clips grown by the bleed (so the pattern runs past the side seam and hem), split at CF
+    const lb = bleedPath(legL, BLEED.shorts);
+    const defs = `${fadeGrad('sgrad', legH, idea.pattern, SFADE)}
+      <clipPath id="halfL"><rect x="0" y="0" width="1000" height="${H}"/></clipPath><clipPath id="halfR"><rect x="1000" y="0" width="1000" height="${H}"/></clipPath>
+      <clipPath id="legLb"><path d="${lb}"/></clipPath><clipPath id="legRb"><path d="${mirrorD(lb)}"/></clipPath>`;
+    const body = `<rect width="${W}" height="${H}" fill="${FABRIC}"/>
+      <g data-part="pattern">${legPat('url(#sgrad)', '',
+        (x) => `<g clip-path="url(#halfL)"><g clip-path="url(#legLb)">${x}</g></g>`,
+        (x) => `<g clip-path="url(#halfR)"><g clip-path="url(#legRb)">${x}</g></g>`)}</g>
+      ${logo}`;
+    const guides = `<path d="${sil}"/><path d="${SH_WB_SEAM}"/>
+      <path d="M1000,816 L1000,1432" stroke-dasharray="14 10"/>
+      ${back ? '' : '<rect x="836" y="640" width="328" height="176" stroke-dasharray="6 6"/>'}
+      ${sup ? `<path d="${slitGuide}" stroke-dasharray="10 6"/><path d="${mirrorD(slitGuide)}" stroke-dasharray="10 6"/>` : ''}`;
+    return printFrame(body, sil, BLEED.shorts, guides, defs);
+  }
 
   // waistband: gathered side sections, flat front panel
   const ruche = (x0, x1, seed) => Array.from({ length: Math.round((x1 - x0) / 13) }, (_, i) => {
@@ -349,32 +501,46 @@ export function shorts(idea, view = 'front') {
 
   const folds = [
     back ? gathers(540, 1460, 2) : gathers(540, 820, 1) + gathers(1180, 1460, 5),
-    glow(700, 1430, 160, 380, 0.06, 70, 6), glow(1300, 1430, 160, 380, 0.06, 70, -6),
+    glow(700, 1430, 160, sup ? 300 : 380, 0.06, 70, 6), glow(1300, 1430, 160, sup ? 300 : 380, 0.06, 70, -6),
     glow(1000, 990, 380, 120, 0.03, 70),
     fold('M1000,830 L1000,1420', { color: '#000', op: 0.22, w: 50, blur: 26 }),
     both(crease, 'M996,1440 C950,1350 900,1270 868,1180', { w: 20, dx: -8, dy: 0, dark: 0.5 }),
-    both(crease, 'M770,1380 C786,1500 792,1640 784,1780', { w: 16, dx: 8, dy: 0, dark: 0.4 }),
-    both(crease, 'M562,1160 C594,1360 586,1560 552,1700', { w: 12, dx: 9, dy: 0, dark: 0.3, light: 0.06 }),
+    both(crease, D('M770,1380 C786,1500 792,1640 784,1780'), { w: 16, dx: 8, dy: 0, dark: 0.4 }),
+    both(crease, D('M562,1160 C594,1360 586,1560 552,1700'), { w: 12, dx: 9, dy: 0, dark: 0.3, light: 0.06 }),
     both(crease, 'M640,900 C760,925 880,922 960,895', { w: 16, dark: 0.3, light: 0.05, blur: 10 }),
     back ? both(crease, 'M1000,1300 C940,1250 880,1230 820,1236', { w: 14, dark: 0.35, light: 0.05, blur: 10 })
-         : crease('M1160,822 L1160,1262 C1160,1326 1110,1360 1006,1362', { w: 8, dark: 0.4, light: 0.07, dx: -7, dy: 0, blur: 3 }),
+      : sup ? '' : crease('M1160,822 L1160,1262 C1160,1326 1110,1360 1006,1362', { w: 8, dark: 0.4, light: 0.07, dx: -7, dy: 0, blur: 3 }),
   ].join('');
 
-  // leg-opening edge (outer leg below the slit point, curved cut, hem, inseam)
-  const edge = 'M434,1540 C426,1600 420,1640 416,1672 C410,1738 444,1790 524,1804 Q740,1824 946,1850 C962,1700 986,1520 1000,1432';
-  // leg-opening binding: seam line ~24px in from the edge, stitched
-  const bind = 'M458,1546 C448,1600 442,1640 440,1668 C436,1716 466,1764 532,1778 Q744,1798 922,1823 C938,1690 960,1530 978,1456';
+  // leg finish. Pitch: curved cut with binding round the leg opening. Supplier: straight hem (double
+  // needle) with a straight slit up the side seam, bar-tacked at the top.
+  let legFinish, legEdgeFill = '';
+  if (sup) {
+    const { apex, front, hemY } = g;
+    const hemSt = (off, op) => stitch(`M${f(front[0] + 8)},${f(hemY(front[0] + 8) - off)} L${f(936)},${f(hemY(936) - off)}`, { color: '#353535', op });
+    const slitSt = stitch(`M${f(apex[0] + 11)},${f(apex[1] + 12)} L${f(front[0] + 9)},${f(front[1] - 28)}`, { color: '#353535' });
+    const one = `<path d="M${f(apex[0])},${f(apex[1])} L${f(front[0])},${f(front[1])}" fill="none" stroke="#050505" stroke-width="3.5"/>
+      <path d="M${f(apex[0] + 3)},${f(apex[1] + 3)} L${f(front[0] + 3)},${f(front[1] - 2)}" fill="none" stroke="#fff" stroke-width="3" opacity="0.1"/>
+      <path d="M${f(apex[0] + 3)},${f(apex[1] + 3)} l14,1.5" stroke="#3a3a3a" stroke-width="6" stroke-linecap="round"/>
+      ${hemSt(14, 1)}${hemSt(23, 0.7)}${slitSt}`;
+    legFinish = one + `<g transform="translate(${W} 0) scale(-1 1)">${one}</g>`;
+  } else {
+    // leg-opening edge (outer leg below the slit point, curved cut, hem, inseam) and binding ~24px in
+    const edge = 'M434,1540 C426,1600 420,1640 416,1672 C410,1738 444,1790 524,1804 Q740,1824 946,1850 C962,1700 986,1520 1000,1432';
+    const bind = 'M458,1546 C448,1600 442,1640 440,1668 C436,1716 466,1764 532,1778 Q744,1798 922,1823 C938,1690 960,1530 978,1456';
+    legEdgeFill = `<!-- solid binding strip around each leg opening -->
+    <path d="${edge}" fill="none" stroke="${FABRIC}" stroke-width="50"/><path d="${mirrorD(edge)}" fill="none" stroke="${FABRIC}" stroke-width="50"/>`;
+    legFinish = `<path d="${bind}" fill="none" stroke="#070707" stroke-width="3.5"/><path d="${mirrorD(bind)}" fill="none" stroke="#070707" stroke-width="3.5"/>
+    <path d="${bind}" transform="translate(2 -3)" fill="none" stroke="#fff" stroke-width="3" opacity="0.06"/><path d="${mirrorD(bind)}" transform="translate(-2 -3)" fill="none" stroke="#fff" stroke-width="3" opacity="0.06"/>
+    ${both(stitch, 'M452,1626 C446,1702 476,1748 536,1762 Q744,1782 914,1806 C930,1680 952,1526 970,1462', { color: '#353535' })}`;
+  }
 
   const inner = `
   <g clip-path="url(#sil)">
     <rect width="${W}" height="${H}" fill="${FABRIC}"/>
-    <g clip-path="url(#legL)"><g transform="translate(${pivot[0] - lead} ${pivot[1] - legH}) rotate(${f(ang)} ${lead} ${legH})">
-      <path d="${pat}" fill="none" stroke="${idea.pattern}" stroke-width="${f(unit * 0.3)}" mask="url(#sfade)"/></g></g>
-    <g clip-path="url(#legR)"><g transform="translate(${W - pivot[0] + lead} ${pivot[1] - legH}) scale(-1 1) rotate(${f(ang)} ${lead} ${legH})">
-      <path d="${pat}" fill="none" stroke="${idea.pattern}" stroke-width="${f(unit * 0.3)}" mask="url(#sfade)"/></g></g>
-    <!-- solid binding strip around each leg opening -->
-    <path d="${edge}" fill="none" stroke="${FABRIC}" stroke-width="50"/><path d="${mirrorD(edge)}" fill="none" stroke="${FABRIC}" stroke-width="50"/>
-    ${back ? placeLockup(shortsLockup(idea, 500), 1000, 884, 1) : placeEmblem(idea, 1012, 1088, 0.72)}
+    ${legPat(idea.pattern, ' mask="url(#sfade)"')}
+    ${legEdgeFill}
+    ${logo}
     <g clip-path="url(#wb)">
       <path d="${SH_WB}" fill="#161616"/>
       ${back ? ruche(532, 1470, 4) : `${ruche(532, 830, 3)}${ruche(1170, 1470, 9)}
@@ -393,15 +559,31 @@ export function shorts(idea, view = 'front') {
     ${stitch('M528,796 Q760,804 1000,804 Q1240,804 1472,796', { color: '#363636' })}
     <path d="M1000,818 L1000,1432" stroke="#000" stroke-width="3.5" opacity="0.7"/>
     ${stitch('M990,822 L990,1420', { color: '#2e2e2e', op: 0.7 })}
-    ${back ? stitch('M1010,822 L1010,1420', { color: '#2e2e2e', op: 0.7 }) : stitch('M1150,818 L1150,1266 C1150,1320 1104,1348 1004,1350', { color: '#3a3a3a' })}
-    <path d="${bind}" fill="none" stroke="#070707" stroke-width="3.5"/><path d="${mirrorD(bind)}" fill="none" stroke="#070707" stroke-width="3.5"/>
-    <path d="${bind}" transform="translate(2 -3)" fill="none" stroke="#fff" stroke-width="3" opacity="0.06"/><path d="${mirrorD(bind)}" transform="translate(-2 -3)" fill="none" stroke="#fff" stroke-width="3" opacity="0.06"/>
-    ${both(stitch, 'M452,1626 C446,1702 476,1748 536,1762 Q744,1782 914,1806 C930,1680 952,1526 970,1462', { color: '#353535' })}
+    ${back ? stitch('M1010,822 L1010,1420', { color: '#2e2e2e', op: 0.7 }) : sup ? stitch('M1010,822 L1010,1420', { color: '#2e2e2e', op: 0.7 }) : stitch('M1150,818 L1150,1266 C1150,1320 1104,1348 1004,1350', { color: '#3a3a3a' })}
+    ${legFinish}
   </g>`;
-  const defs = `${fadeMask('sfade', -10, 920, legH, [[0, 1], [0.28, 0.92], [0.56, 0.5], [0.8, 0.13], [1, 0]])}
+  const defs = `${fadeMask('sfade', -10, 920, legH, SFADE)}
     <clipPath id="legL"><path d="${legL}"/></clipPath><clipPath id="legR"><path d="${mirrorD(legL)}"/></clipPath>
     <clipPath id="wb"><path d="${SH_WB}"/></clipPath>`;
   return frame(inner, sil, defs);
+}
+
+// hem pattern on its own, 1:1 at size M on the supplier cut, for laying onto the supplier's pattern pieces:
+// black ground, pattern fading upward into it, bottom edge = the hem. Pure vector (opaque gradient).
+export function hemPatternStrip(product, idea) {
+  const prev = BUILD.supplier;
+  BUILD.supplier = true;
+  let unit, h, foot, stops;
+  if (product === 'rashguard') { unit = 15; h = rgY(1874) - rgY(1346); foot = rgY(1889) - rgY(1874); stops = FADE; }
+  else { const g = shortsGeo(); unit = 17; h = g.pivot[1] - g.pTop; foot = g.corner[1] - g.pivot[1]; stops = SFADE; }
+  BUILD.supplier = prev;
+  const width = 900, total = h + foot;
+  const pat = patternPath({ width, height: h, unit, cx: width / 2, vStretch: h / (31 * unit) });
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${f(total)}" viewBox="0 0 ${width} ${f(total)}">
+  <defs>${fadeGrad('hp', h, idea.pattern, stops)}<clipPath id="hpc"><rect width="${width}" height="${f(total)}"/></clipPath></defs>
+  <g clip-path="url(#hpc)"><rect width="${width}" height="${f(total)}" fill="${FABRIC}"/>
+  <path d="${pat}" fill="none" stroke="url(#hp)" stroke-width="${f(unit * 0.3)}"/></g></svg>`;
+  return { svg, w: width, h: total, k: PX_PER_CM[product] };
 }
 
 export const PRODUCTS = {
