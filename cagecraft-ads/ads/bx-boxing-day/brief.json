@@ -1,0 +1,42 @@
+{
+  "id": "bx-boxing-day",
+  "title": "Boxing Day set (winning Black Friday price-drop template)",
+  "format": "static 4:5 + 9:16, three ads",
+  "product": "Fight Jersey 2.0, Walkout Hoodie, storewide",
+  "recreates": "Your own Black Friday winner: 'STATIC | BF Jersey Price Drop | BFCM' (36 purchases, 3.45 ROAS on A$1,132, 20 Nov to 2 Dec)",
+  "ads": {
+    "bx-jersey": {
+      "hook": "25% off the Fight Jersey 2.0. $59.96.",
+      "primary_text": "Boxing Day: 25% off the Fight Jersey 2.0.\nAll four colourways, now $59.96. Lightweight 190GSM mesh for the mats and the street.\nFree gifts unlock in your cart as you spend.",
+      "headline": "Fight Jersey 2.0 | 25% off",
+      "cta": "Shop Now"
+    },
+    "bx-hoodie": {
+      "hook": "25% off the Walkout Hoodie. $82.46.",
+      "primary_text": "Boxing Day: 25% off the Walkout Hoodie.\n350GSM fleece, mesh applique wordmarks, embroidered sleeves. Now $82.46.\nFree gifts unlock in your cart as you spend.",
+      "headline": "Walkout Hoodie | 25% off",
+      "cta": "Shop Now"
+    },
+    "bx-type": {
+      "hook": "25% off storewide.",
+      "primary_text": "Boxing Day sale: 25% off storewide.\nEvery product, every colourway. Free gifts unlock in your cart as you spend.",
+      "headline": "25% off storewide",
+      "cta": "Shop Now"
+    }
+  },
+  "deliverables": [
+    "out/bx-jersey_4x5.jpg",
+    "out/bx-jersey_9x16.jpg",
+    "out/bx-hoodie_4x5.jpg",
+    "out/bx-hoodie_9x16.jpg",
+    "out/bx-type_4x5.jpg",
+    "out/bx-type_9x16.jpg"
+  ],
+  "garment_source": [
+    "cut/jersey-*/front.png",
+    "cut/hoodie-*/flat-back.png"
+  ],
+  "ai_generated": [],
+  "fidelity": "PASS on all four jerseys and all three hoodies in both sizes (mean pixel difference 0.9 to 2.8 of 255). The storewide ad is type only.",
+  "notes_for_owner": "No end date is shown because none was given. The gift bar is described only as 'free gifts in cart' because the tiers were not specified. Switch off Advantage+ creative enhancements."
+}

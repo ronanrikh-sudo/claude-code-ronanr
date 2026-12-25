@@ -1,0 +1,49 @@
+{
+  "canvas": {
+    "width": 1080,
+    "height": 1350
+  },
+  "products": [
+    {
+      "src": "cut/hoodie-cottoncandy/flat-back.png",
+      "x": 16.08831787109375,
+      "y": 530.2767944335938,
+      "w": 351.8081359863281,
+      "h": 355.9373779296875,
+      "rotation": -1.999999842926156,
+      "flipX": false,
+      "drawnWidth": 340.0000588168075,
+      "naturalWidth": 1583,
+      "upscale": 0.21478209653620184
+    },
+    {
+      "src": "cut/hoodie-concrete/flat-back.png",
+      "x": 370.1035461425781,
+      "y": 530.2783813476562,
+      "w": 351.8992004394531,
+      "h": 358.545166015625,
+      "rotation": 1.999999842926156,
+      "flipX": false,
+      "drawnWidth": 340.0000588168075,
+      "naturalWidth": 986,
+      "upscale": 0.34482764585883113
+    },
+    {
+      "src": "cut/hoodie-diamond/flat-back.png",
+      "x": 700.0883178710938,
+      "y": 530.2767944335938,
+      "w": 351.80816650390625,
+      "h": 355.9373779296875,
+      "rotation": -1.999999842926156,
+      "flipX": false,
+      "drawnWidth": 340.0000588168075,
+      "naturalWidth": 1583,
+      "upscale": 0.21478209653620184
+    }
+  ],
+  "photos": [],
+  "ai": [],
+  "warnings": [],
+  "scale": 2,
+  "errors": []
+}
