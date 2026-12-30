@@ -1,14 +1,14 @@
 // Inside back-neck size labels for the Rival Gym training tee (XS-3XL), in the CAGECRAFT club format.
-// Printed on white, so the whole label is one colour: black on a transparent background.
-//   out/production/neck-label/<PDF|SVG|PNG>/RVL-TEE_Neck-Label_<size>_Black.*   print files at actual size
+// Printed on white: black with red accents on a transparent background.
+//   out/production/neck-label/<PDF|SVG|PNG>/RVL-TEE_Neck-Label_<size>_Black-Red.* print files at actual size
 //   out/production/neck-label/overview.jpg                                      all sizes (preview only)
-//   out/production/Rival-Gym-Training-Tee_Neck-Size-Labels_BLACK_RVL-2026-12-TEE.zip
+//   out/production/Rival-Gym-Training-Tee_Neck-Size-Labels_BLACK-RED_RVL-2026-12-TEE.zip
 // Shapes (lettering, pills, care icons) come from scripts/neck_label_shapes.py.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { chromium } from './pw.mjs';
-import { topsLockup } from './emblem.mjs';
+import { topsLockup, RED } from './emblem.mjs';
 import { SIZES, TEE_STYLE, REF_TEE } from './supplier.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -17,8 +17,8 @@ const S = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/neck_label_shapes.j
 fs.rmSync(OUT, { recursive: true, force: true });
 
 const INK = '#000000', PNG_DPI = 1200;
-const ROWS = [
-  ['CLUB', 'RIVAL GYM'],
+const ROWS = [ // left, right, right in red?
+  ['CLUB', 'RIVAL GYM', true],
   ['KIT BY', 'CAGECRAFT'],
   ['FABRIC', '92% POLYESTER 8% SPANDEX'],
   ['DESIGNED IN', 'AUSTRALIA'],
@@ -42,7 +42,7 @@ const rule = (y, fill, h = 0.3) => `<rect x="0" y="${n(y - h / 2)}" width="${W}"
 function label(size, ink = INK) {
   let o = '';
   // Rival oval x CAGECRAFT. The oval's thin side is thickened so it holds at this size.
-  const lock = topsLockup({ ring: ink, word: ink, gym: ink }, 'line');
+  const lock = topsLockup({ ring: ink, word: RED, gym: ink }, 'line');
   const k = 36 / 1120, thick = `stroke="${ink}" stroke-width="7" stroke-linejoin="round"`;
   let first = true;
   const art = lock.svg.replace(/<path d="/, (m) => (first ? ((first = false), `<path ${thick} d="`) : m));
@@ -59,22 +59,22 @@ function label(size, ink = INK) {
   let x = 1.5;
   SIZES.forEach((z, i) => {
     if (z === size) {
-      // the letters are cut out of the black pill, so the white fabric shows through
-      o += `<path transform="translate(${n(x + ws[i] / 2)} ${n(y)})" d="${S.pills[z].d}" fill="${ink}" fill-rule="evenodd"/>`;
+      // the letters are cut out of the red pill, so the white fabric shows through
+      o += `<path transform="translate(${n(x + ws[i] / 2)} ${n(y)})" d="${S.pills[z].d}" fill="${RED}" fill-rule="evenodd"/>`;
     } else o += text(z, x, y + 1, 2, ink, { style: 'black', track: 20 }).svg;
     x += ws[i] + free;
   });
   // details
   y += 4.2; o += rule(y, ink, 0.4);
   const RH = 3.75, C = 1.6;
-  for (const [l, r] of ROWS) {
+  for (const [l, r, red] of ROWS) {
     const base = y + RH / 2 + C / 2;
-    const a = text(l, 0.4, base, C, ink), b = text(r, W - 0.4, base, C, ink, { anchor: 'r' });
+    const a = text(l, 0.4, base, C, ink), b = text(r, W - 0.4, base, C, red ? RED : ink, { anchor: 'r' });
     if (a.w + b.w > W - 3) throw new Error(`row too long: ${l}`);
     o += a.svg + b.svg; y += RH; o += rule(y, ink);
   }
   // care
-  y += 4.6; o += text('CORNER INSTRUCTIONS', W / 2, y, 1.7, ink, { anchor: 'c', track: 160 }).svg;
+  y += 4.6; o += text('CORNER INSTRUCTIONS', W / 2, y, 1.7, RED, { anchor: 'c', track: 160 }).svg;
   y += 5;
   const cw = CARE.map(([, a, b]) => Math.max(7.4, text(a, 0, 0, 1.4, ink).w, text(b, 0, 0, 1.4, ink).w));
   const cg = (W - 0.8 - cw.reduce((p, q) => p + q, 0)) / 3;
@@ -92,9 +92,9 @@ const browser = await chromium.launch();
 for (const d of ['PDF', 'SVG', 'PNG']) fs.mkdirSync(path.join(OUT, d), { recursive: true });
 let H = 0, cards = '';
 for (const z of SIZES) {
-  const { svg, h } = label(z), name = `RVL-TEE_Neck-Label_${z}_Black`;
+  const { svg, h } = label(z), name = `RVL-TEE_Neck-Label_${z}_Black-Red`;
   if (/<image|<text|mask=|filter=/.test(svg)) throw new Error('not pure vector');
-  if ([...svg.matchAll(/(?:fill|stroke)="(#[^"]+)"/g)].some((m) => m[1] !== INK)) throw new Error('not one colour');
+  if ([...svg.matchAll(/(?:fill|stroke)="(#[^"]+)"/g)].some((m) => ![INK, RED].includes(m[1]))) throw new Error('unexpected colour');
   H = h;
   fs.writeFileSync(path.join(OUT, 'SVG', `${name}.svg`), `<?xml version="1.0" encoding="UTF-8"?>\n${svg}`);
   const pg = await browser.newPage(), pdf = path.join(OUT, 'PDF', `${name}.pdf`);
@@ -110,11 +110,11 @@ await pg.screenshot({ path: path.join(OUT, 'overview.jpg'), type: 'jpeg', qualit
 await browser.close();
 
 // ------------------------------------------------------------------ zip
-const TOP = `Rival-Gym-Training-Tee_Neck-Size-Labels_BLACK_${REF_TEE}`, STAGE = path.join(PROD, 'zip-stage'), D = path.join(STAGE, TOP);
+const TOP = `Rival-Gym-Training-Tee_Neck-Size-Labels_BLACK-RED_${REF_TEE}`, STAGE = path.join(PROD, 'zip-stage'), D = path.join(STAGE, TOP);
 fs.rmSync(D, { recursive: true, force: true }); fs.mkdirSync(D, { recursive: true });
 for (const d of ['PDF', 'SVG', 'PNG']) fs.cpSync(path.join(OUT, d), path.join(D, d), { recursive: true });
 fs.copyFileSync(path.join(OUT, 'overview.jpg'), path.join(D, '0_Overview_all-sizes_preview-only.jpg'));
-fs.writeFileSync(path.join(D, 'README.txt'), `RIVAL GYM TRAINING TEE - INSIDE NECK SIZE LABELS (BLACK PRINT)
+fs.writeFileSync(path.join(D, 'README.txt'), `RIVAL GYM TRAINING TEE - INSIDE NECK SIZE LABELS (BLACK + RED PRINT)
 Order ref ${REF_TEE} - ${TEE_STYLE.code} - prepared by CAGECRAFT Fightwear
 Use these for the Rival Gym tees INSTEAD OF the CAGECRAFT "Essentials Training Tee" neck label,
 and instead of any earlier Rival Gym neck label files.
@@ -123,10 +123,11 @@ QUANTITY (one label per tee)
   ${SIZES.map((z, i) => `${z} ${TEE_STYLE.sizes[i]}`).join(', ')}  =  ${TEE_STYLE.qty}
 
 PRINT
-  - One colour: BLACK, on white. The background is transparent: do not print a white box.
+  - Two colours, on white: BLACK and RED ${RED}.
+  - The background is transparent: do not print a white box.
   - Size ${W / 10} x ${(H / 10).toFixed(1)} cm, the same on every tee size. Files are at actual size: print at 100%.
   - Position: inside back neck, centred, top of the label 2 cm below the neck tape.
-  - In the size row, the letters inside the black shape are cut out (the white shows through).
+  - In the size row, the letters inside the red shape are cut out (the white shows through).
 
 FILES (same artwork in each folder, use the format you prefer)
   PDF, SVG   full vector, no fonts, no images
