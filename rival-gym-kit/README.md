@@ -76,4 +76,5 @@ node scripts/production.mjs    # supplier mockups, print views (ART / GUIDE / pr
 node scripts/logos.mjs         # logos, hem pattern strips, tee print files at actual size
 node scripts/techpack.mjs      # the two order form + tech pack PDFs
 node scripts/pack.mjs          # the two supplier zips
+node scripts/neck-label.mjs    # tee neck size labels XS-3XL (6.5 x 8.1 cm, black or white print) + their own zip
 ```
